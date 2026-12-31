@@ -541,7 +541,7 @@ function makeParser(foods) { // foods: [{n, a:[], k, m:[[nome,g]]}]
         let k = pick(f[0], m); if (f[0].n === "Pizza" && q < 1 && q && !m) k = f[0].m.length - 1;
         const it = g ? { f: f[0], q: g, m: -1 } : { f: f[0], q: q ?? (m ? 1 : f[0].d || 1), m: k }; if (!g && q == null && !m) it.d = 1; if (ew) it.w = ew; // quantidade suposta
         const e = Math.max(i, f[1]); while (i < t.length && !SEP.has(raw[i])) { // comida nova sem vírgula: "arroz bife salada"
-          const nx = !PREP.test(raw[i - 1]) && (food(i) || (num(i) && (food(num(i)[1]) || MEAS[t[num(i)[1]]]))); if (nx && !(i === e && e === from + 1 && TAKES.test(t[from]) && TASTE.test(t[i]))) break; i++; } // "batata doce roxa": o resto é detalhe do mesmo item
+          const nx = !PREP.test(raw[i - 1]) && !PREP.test(raw[i]) && (food(i) || (num(i) && (food(num(i)[1]) || MEAS[t[num(i)[1]]]))); if (nx && !(i === e && e === from + 1 && TAKES.test(t[from]) && TASTE.test(t[i]))) break; i++; } // "batata doce roxa": o resto é detalhe do mesmo item
         const z = i > e && fuzzy(t.slice(from, i).join(" "), 2); // "pão de quejo" não é pão francês
         if (z && z !== it.f) { it.f = z; if (it.m >= 0) it.m = pick(z, m); it.guess = say(from, i); }
         else if (i > e && !/^(da|do|na|no|em|de|hoje|que)$/.test(raw[e])) it.guess = say(from, i);
@@ -620,17 +620,21 @@ const fBack = y => { // da anotação salva de volta para comida + quantidade
   if (y.k == null) return null; const x = fp().parse((y.a ? y.a.replace(/\(.*\)/, "") + " de " : "") + y.n)[0]; return x && !x.u ? { ...x, t: y.n } : null;
 };
 const edY = () => { const e = ui.ed; return e && e.k === ui.sel ? mealsOf(e.k)[e.i]?.its[e.z] : null; };
-const fTxt = its => its.map(y => y.a && !y.d ? `${y.a.replace(/ \(.*\)/, "")} de ${y.n}` : y.n).join(", ").slice(0, 600);
+const fTxt = its => its.map(y => { // "2 bifes", "2 onigiri", "2 colheres de arroz"
+  const n = y.n.toLowerCase(); if (!y.a || y.d) return n; const f = y.f && fName(y.f), am = y.a.replace(/ \(.*\)/, "");
+  return y.q > 0 && y.m && FoodP.nkey(y.m) === FoodP.nkey(n) ? am : f && y.m === "unidade" && f.m[0][0] === "unidade" ? `${fnf(y.q)} ${n}` : `${am} de ${n}`;
+}).join(", ").slice(0, 600);
+const fChip = t => t.replace(/(\p{L}+?)(s?) de \1(?!\p{L})/giu, "$1$2");
 function edPut(y, patch) { const e = ui.ed, ms = mealsOf(e.k).map((m, i) => { if (i !== e.i) return m; const its = m.its.map((o, z) => z === e.z ? y : o); return { ...m, its, t: fTxt(its) }; }); return act(async () => { await saveDay(e.k, { meals: ms }); if (patch) await fset(patch); if (sheet.open) closeSheet(); }); }
 
 function foodCards(k) {
   const c = fcfg(), ms = mealsOf(k), freq = {};
   for (let i = 0, d = today(); i < 45; i++, d = add(d, -1)) for (const m of mealsOf(d)) if (m.t) freq[m.t] = (freq[m.t] || 0) + 1;
-  const fr = Object.keys(freq).sort((a, b) => freq[b] - freq[a]).slice(0, 4);
+  const fr = Object.keys(freq).sort((a, b) => freq[b] - freq[a]).filter((t, i, l) => l.findIndex(u => fChip(u).toLowerCase() === fChip(t).toLowerCase()) === i).slice(0, 4);
   const l = kList(k), miss = [...new Set(ms.flatMap(m => m.its).filter(i => i.k == null || fOpen(i)).map(i => i.n))], wk = Array.from({ length: 7 }, (_, i) => kList(add(k, -i))).filter(x => x.length), avg = wk.length > 1 ? wk.reduce((s, x) => s + kSum(x), 0) / wk.length : 0;
   return `<section class="card"><h2>O que você comeu?</h2><div class="tabs">${MEALS.map((m, i) => `<button type="button" data-a="fMeal" data-x="${i}" aria-pressed="${i === ui.meal}">${m}</button>`).join("")}</div>
     <div><textarea id="ftx" data-ft="1" enterkeyhint="done" style="min-height:84px" aria-label="O que você comeu" placeholder="Escreva do seu jeito: 1 onigiri, missoshiru e salada">${esc(ui.ftx)}</textarea><div id="fsug" class="fchips">${fSugs()}</div></div>${btn("fGo", "Adicionar", "main full")}
-    ${fr.length ? `<div><p class="muted">Repetir com um toque</p><div class="fchips">${fr.map(t => `<button type="button" data-a="fRep" data-x="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>` : ""}</section>
+    ${fr.length ? `<div><p class="muted">Repetir com um toque</p><div class="fchips">${fr.map(t => `<button type="button" data-a="fRep" data-x="${esc(t)}">${esc(cap(fChip(t)))}</button>`).join("")}</div></div>` : ""}</section>
   <section class="card" id="fday"><h2>Refeições do dia</h2>${MEALS.map((n, j) => { // só a refeição escolhida fica aberta; as outras viram uma linha
     const a = ms.map((m, i) => [m, i]).filter(([m]) => m.m === j), its = a.flatMap(([m]) => m.its), on = j === ui.meal; if (!its.length && !on) return "";
     const ks = its.filter(y => y.k != null && !fOpen(y)), ask = c.show && its.some(fOpen), sum = c.show && ks.length ? `${nf(kSum(ks))} kcal` : its.length ? pl(its.length, "comida", "comidas") : "";
@@ -929,7 +933,11 @@ const A = {
   async noseed() { await put("config", "main", { ...conf(), welcomed: true }); render(); },
   retryInvite: () => openInvite(), leaveInvite: () => location.replace(location.pathname),
   goFood(x) { route("habitos", { hab: "food", meal: nowMeal() }); if (x) $("#ftx")?.focus(); },
-  fMeal: x => { ui.meal = +x; ui.ed = null; render(); }, fRep: x => { ui.ftx = x; A.fGo(); },
+  fMeal: x => { ui.meal = +x; ui.ed = null; render(); }, fRep(t) { // copia a refeição do histórico como ela ficou, sem reler o texto
+    let src; for (let i = 0, d = today(); i < 45 && !src; i++, d = add(d, -1)) src = mealsOf(d).filter(m => m.t === t).pop(); if (!src) return;
+    const k = ui.sel, old = mealsOf(k), its = src.its.map(({ l, ...y }) => y); ui.ed = null;
+    act(() => saveDay(k, { meals: [...old, { m: ui.meal, t, its, at: Date.now() }] })); toast(`Anotado no ${MEALS[ui.meal].toLowerCase()}`, () => act(() => saveDay(k, { meals: old.length ? old : null })));
+  },
   fGo() {
     const v = ui.ftx.trim().slice(0, 1000); if (!v) return toast("Escreva o que você comeu"); const k = ui.sel, old = mealsOf(k), c = fcfg(), d = fp().parse(v), us = { ...c.u }, its = (d.length ? d : [{ u: v }]).slice(0, 40).map(x => { // sem quantidade: repete a última que ela disse, ou pergunta
       if (x.u || x.f.c) return fItem(x); const l = us[x.f.n];
