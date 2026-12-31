@@ -544,6 +544,7 @@ document.addEventListener("pointerdown", e => {
   $("#wdot").setAttribute("cx", p.x); $("#wdot").setAttribute("cy", p.y); $("#wdot").setAttribute("visibility", "visible"); $("#wtip").innerHTML = `<b>${nf(p.v, 1)} kg</b> em ${dt(p.k).toLocaleDateString("pt-BR")}`;
 });
 addEventListener("resize", () => chart());
+addEventListener("hashchange", () => { if (location.hash.startsWith("#convite=")) location.reload(); });
 
 let toastT = 0, undo = null;
 function toast(msg, fn) { undo = fn || null; $("#toast").innerHTML = `<div><span>${esc(msg)}</span>${fn ? `<button type="button" data-a="undo" data-x="">Desfazer</button>` : ""}</div>`; clearTimeout(toastT); toastT = setTimeout(() => $("#toast").innerHTML = "", fn ? 7000 : 4000); }
@@ -617,6 +618,7 @@ const A = {
     await put("config", "main", { ...conf(), welcomed: true }); render(); toast("Exemplos adicionados");
   },
   async noseed() { await put("config", "main", { ...conf(), welcomed: true }); render(); },
+  retryInvite: () => openInvite(), leaveInvite: () => location.replace(location.pathname),
   close: closeSheet, undo() { const f = undo; $("#toast").innerHTML = ""; undo = null; f?.(); },
   async syncnow() { const s = $("#syncmsg"); s.textContent = "Sincronizando…"; await sync(); s.textContent = syncText(); }, relogin: () => { closeSheet(); login("Entre de novo para continuar."); },
   async export(x, b) {
@@ -641,6 +643,16 @@ const F = {
   reward(id, f) { const n = f.get("name").trim(), d = int(f.get("days")); if (!n) return; if (!(d >= 1 && d <= 366)) return toast("Escolha de 1 a 366 dias"); const o = mem.rewards.get(id) || { at: Date.now() }; closeSheet(); setTimeout(() => act(() => put("rewards", id || nid(), { ...o, name: n, p: f.get("p"), mode: f.get("mode"), days: d, from: f.get("from") })), 200); },
   limit(x, f) { const v = int(f.get("v")); if (!(v >= LIMIT_MIN && v <= 6000)) return toast(`Escolha um valor a partir de ${nf(LIMIT_MIN)} kcal`); closeSheet(); act(async () => { await put("config", "main", { ...conf(), lim: v }); if (day(today()).kcal) await saveDay(today(), { lim: v }); }); },
   async password(x, f) { const er = $("#ferr"); if (f.get("a") !== f.get("b")) return er.textContent = "As senhas não são iguais."; const { error } = await sb.auth.updateUser({ password: f.get("a") }); if (error) return er.textContent = "Não deu para trocar agora. Verifique a internet e use uma senha diferente da atual."; closeSheet(); toast("Senha trocada"); },
+  async invite(email, f, s, el) {
+    const b = el.querySelector("button"), er = $("#ferr"), pw = f.get("a");
+    if (pw !== f.get("b")) return er.textContent = "As senhas não são iguais.";
+    b.disabled = true; er.textContent = "";
+    let r; try { r = await askInvite({ code: invite, password: pw }); } catch { r = { status: 0 }; }
+    if (!r.ok) { b.disabled = false; return er.textContent = r.status === 400 ? "Escolha uma senha mais forte, com 8 caracteres ou mais." : r.status === 404 ? "Este convite já foi usado ou venceu." : "Não deu certo agora. Verifique a internet e tente de novo."; }
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+    if (!error) { localStorage.setItem("m27-uid", data.user.id); localStorage.setItem("m27-mail", data.user.email); }
+    location.replace(location.pathname); // com erro, cai na tela de login já com a senha criada
+  },
   async login(x, f, s, el) {
     const b = el.querySelector("button"), er = $("#ferr"); b.disabled = true; er.textContent = "";
     try {
@@ -705,6 +717,17 @@ async function restore(all) {
   } catch { closeSheet(); render(); }
 }
 
+/* ===== Convite: link com #convite=codigo, onde a pessoa escolhe a própria senha ===== */
+let invite = "";
+const askInvite = body => fetch(SUPA_URL + "/functions/v1/convite", { method: "POST", headers: { "content-type": "application/json", apikey: SUPA_KEY }, body: JSON.stringify(body) }).then(async r => ({ ok: r.ok, status: r.status, ...(await r.json().catch(() => ({}))) }));
+const note = (t, b) => `<div class="login"><div class="card" style="width:min(100%,400px)"><h1>Meu Ano</h1><p>${t}</p>${b}</div></div>`;
+async function openInvite() {
+  $("#app").innerHTML = `<p class="boot">Abrindo seu convite…</p>`;
+  let r; try { r = await askInvite({ code: invite }); } catch { r = { status: 0 }; }
+  if (!r.ok) { $("#app").innerHTML = r.status === 404 ? note("Este convite já foi usado ou venceu. Se você já criou sua senha, é só entrar.", btn("leaveInvite", "Ir para o login", "main full")) : note("Não consegui abrir o convite. Verifique a internet e tente de novo.", btn("retryInvite", "Tentar de novo", "main full")); return; }
+  $("#app").innerHTML = `<div class="login"><form data-f="invite" data-x="${esc(r.email)}"><div><h1>Meu Ano</h1><p class="muted">Rotina, hábitos e metas</p></div><p>Crie sua senha para começar. Você vai entrar com o e-mail <b style="overflow-wrap:anywhere">${esc(r.email)}</b>.</p><input type="email" autocomplete="username" value="${esc(r.email)}" hidden><label class="f">Senha (8 letras ou números, no mínimo)<input id="c1" type="password" name="a" autocomplete="new-password" minlength="8" maxlength="64" required></label><label class="f">Repita a senha<input id="c2" type="password" name="b" autocomplete="new-password" minlength="8" maxlength="64" required></label><p class="err" id="ferr" role="alert"></p><button class="btn main full">Criar senha e entrar</button></form></div>`;
+}
+
 /* ===== Início do app ===== */
 function login(msg = "") {
   $("#app").innerHTML = `<div class="login"><form data-f="login"><div><h1>Meu Ano</h1><p class="muted">Rotina, hábitos e metas</p></div>${msg ? `<p>${esc(msg)}</p>` : ""}<label class="f">E-mail<input id="lm" name="email" type="email" autocomplete="username" inputmode="email" required></label><label class="f">Senha<input id="lp" name="pw" type="password" autocomplete="current-password" required></label><p class="err" id="ferr" role="alert"></p><button class="btn main full">Entrar</button><p class="muted">Você só precisa entrar uma vez neste celular.</p></form></div>`;
@@ -733,6 +756,8 @@ setInterval(() => { if (!document.hidden) { tick(); sync(); } }, 6e4);
 (async () => {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
   sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { storageKey: "m27-auth", detectSessionInUrl: false } });
+  const inv = location.hash.match(/^#convite=([0-9a-f]{32})$/);
+  if (inv) { invite = inv[1]; history.replaceState(null, "", location.pathname); return openInvite(); }
   const id = localStorage.getItem("m27-uid");
   try { if (id) await start(id); else login(); }
   catch (e) { console.error(e); $("#app").innerHTML = `<div class="boot"><p>O app não conseguiu abrir o armazenamento do celular. Feche e abra de novo, fora do modo anônimo.</p></div>`; }
