@@ -135,7 +135,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(100%,5
 dialog::backdrop{background:#43303a80}
 dialog form,dialog .in{padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:grid;gap:16px}
 @media(min-width:700px){dialog{margin:auto;border-radius:26px}}
-#toast{position:fixed;z-index:20;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));display:grid;justify-items:center;pointer-events:none}
+#toast{position:fixed;z-index:20;inset:auto 16px calc(88px + env(safe-area-inset-bottom));width:auto;height:auto;margin:0;padding:0;border:0;background:none;color:inherit;overflow:visible;display:grid;justify-items:center;pointer-events:none}
 #toast div{background:var(--ink);color:#fff;border-radius:16px;padding:6px 8px 6px 16px;min-height:48px;display:flex;align-items:center;gap:12px;pointer-events:auto;font-weight:600;max-width:480px}
 #toast button{color:var(--yellow);font-weight:800;min-height:44px;padding:0 10px}
 #toast div>span:only-child{padding-right:8px}
@@ -183,7 +183,7 @@ dialog form,dialog .in{padding:20px 18px calc(22px + env(safe-area-inset-bottom)
 <symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol></defs></svg>
 <div id="app"><p class="boot">Abrindo o seu ano…</p></div>
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
-<div id="toast" role="status" aria-live="polite"></div>
+<div id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script src="lib/supabase.js"></script>
 <script>
 "use strict";
@@ -217,7 +217,7 @@ const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === "object" 
 const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 
 /* ===== Armazenamento: grava no celular na hora e envia para a nuvem em seguida ===== */
-const KINDS = ["days", "weights", "tasks", "rewards", "goals", "reviews", "entries", "photos", "config"];
+const KINDS = ["days", "weights", "tasks", "rewards", "goals", "savings", "reviews", "entries", "photos", "config"];
 const mem = Object.fromEntries(KINDS.map(k => [k, new Map()])); // fotos: só no aparelho/IDB, carregadas sob demanda
 let idb = null, uid = null, sb = null, syncing = false, again = false, syncTimer = 0;
 let pending = new Set(), syncErr = "", session = null;
@@ -366,6 +366,18 @@ const PERIODS = [["ano", "Ano todo"], ...[1, 2, 3, 4].map(q => ["t" + q, `${q}º
 const quarter = p => p[0] === "t" ? +p[1] : p[0] === "m" ? Math.ceil(+p.slice(1) / 3) : 0;
 const saveDay = (k, patch) => { const d = { ...day(k), ...patch }; for (const x in d) if (d[x] == null || d[x] === false) delete d[x]; return put("days", k, d); };
 
+
+/* dinheiro: sempre em centavos inteiros */
+const MAXC = 1e10; // R$ 100 milhões
+const brl = c => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const cents = v => { const m = String(v).trim().replace(/^R\$\s*/i, "").match(/^(\d+|[1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d{1,2}))?$/); return m ? +m[1].replace(/\./g, "") * 100 + +(m[2] || "").padEnd(2, "0") : NaN; }; // "1.500" = mil e quinhentos
+const badMoney = c => c > MAXC ? "O valor máximo é R$ 100 milhões" : c > 0 ? "" : "Digite um valor em reais, como 150 ou 1.500,50";
+const saved = g => g.deps.reduce((s, d) => s + d.v, 0);
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+const okDate = d => typeof d === "string" && DATE.test(d) && key(dt(d)) === d;
+const monthName = m => `${MES[+m.slice(5) - 1]} de ${m.slice(0, 4)}`;
+const monthsLeft = m => { const t = today(); return (m.slice(0, 4) - t.slice(0, 4)) * 12 + (m.slice(5) - t.slice(5, 7)) + 1; }; // conta o mês atual
+
 /* ===== Estado da tela ===== */
 const ui = { tab: "inicio", hab: "food", dia: "escrever", met: "metas", sel: today(), view: "mes", vm: today().slice(0, 7), month: today().slice(0, 7), rev: new Date().getFullYear() >= FIRST ? new Date().getMonth() + 1 : 1, y: curY(), vy: curY(), q: 0, open: "", now: today() };
 const TABS = [["inicio", "Início", "house"], ["habitos", "Hábitos", "list-checks"], ["diario", "Diário", "book-heart"], ["metas", "Metas", "target"], ["premios", "Prêmios", "gift"]];
@@ -424,6 +436,16 @@ function taskList(k, freq) {
   const l = sorted(mem.tasks).filter(([, t]) => t.freq === freq);
   return l.length ? `<ul class="items">${l.map(([id, t]) => { const on = taskDay(id, t, k); return `<li class="row">${item(on, "task", id + "|" + k, t.text, on && on !== k ? `<div class="muted">feito em ${short(on)}</div>` : "")}<button type="button" class="ib" data-a="editTask" data-x="${id}" aria-label="Editar ${esc(t.text)}">${ic("pencil")}</button></li>`; }).join("")}</ul>` : "";
 }
+function savCard(id, g) {
+  const s = saved(g), left = g.target - s, ok = left <= 0, v = Math.max(0, Math.min(100, Math.floor(s / g.target * 100))), n = g.due && !ok ? monthsLeft(g.due) : 0;
+  const due = !g.due || ok ? "" : n < 1 ? `O prazo era ${monthName(g.due)} e já passou. Você pode mudar a data quando quiser.` : n === 1 ? "O prazo é este mês." : `São <b>${brl(Math.ceil(left / n))} por mês</b> até ${monthName(g.due)}.`;
+  const h = g.deps.map((d, i) => [d, i]).sort((a, b) => a[0].d === b[0].d ? b[1] - a[1] : a[0].d < b[0].d ? 1 : -1);
+  return `<section class="card ${ok ? "y" : ""}"><div class="row"><h3 class="grow" style="overflow-wrap:anywhere">${esc(g.title)}</h3><button type="button" class="ib" data-a="editSav" data-x="${esc(id)}" aria-label="Editar meta de dinheiro">${ic("pencil")}</button></div>
+  <div><span class="num" style="font-size:26px">${brl(s)}</span> <span class="muted">de&nbsp;${brl(g.target)}</span></div><div class="row"><div class="grow">${bar(v, "", g.title)}</div><b>${v}%</b></div>
+  ${ok ? `<p><b>Meta completa. Você conseguiu!</b></p>` : `<p>Faltam <b>${brl(left)}</b>.${due ? " " + due : ""}</p>`}
+  <div class="row">${btn("depIn", "Guardar", "main grow", id)}${btn("depOut", "Retirar", "grow", id)}</div>
+  ${h.length ? `<details data-k="${esc(id)}"><summary class="link">Ver histórico (${h.length})</summary><ul class="items">${h.map(([d]) => `<li class="row" style="padding:6px 0"><div class="grow"><b>${d.v < 0 ? "− " : "+ "}${brl(Math.abs(d.v))}</b><div class="muted">${d.v < 0 ? "Retirado" : "Guardado"} em ${dt(d.d).toLocaleDateString("pt-BR")}</div></div><button type="button" class="ib" data-a="delDep" data-x="${esc(id + "|" + d.id)}" aria-label="Apagar registro">${ic("trash-2")}</button></li>`).join("")}</ul></details>` : ""}</section>`;
+}
 const skinList = (k, w) => `<ul class="items">${SKIN[w].map(([s, n]) => `<li>${item(day(k).skin?.[s], "skin", s + "|" + k, n)}</li>`).join("")}</ul>`;
 
 /* ===== Telas ===== */
@@ -478,7 +500,12 @@ const V = {
       <section class="stack">${l.length ? `<div class="gal">${l.map(k => `<button type="button" data-a="entry" data-x="${k}">${mem.photos.has(k) ? `<img data-photo="${k}" alt="">` : ""}<span><b>${cap(long(k))}</b><br>${esc((mem.entries.get(k)?.text || "").slice(0, 220))}</span></button>`).join("")}</div>` : `<div class="card p"><p>Nenhum registro neste mês.</p></div>`}</section>`;
   },
   metas() {
-    const head = tabs("met", [["metas", "Metas"], ["revisao", "Revisão do mês"]], ui.met) + yearNav("y", ui.y, curY() + 1);
+    const head = tabs("met", [["metas", "Metas"], ["revisao", "Revisão do mês"], ["dinheiro", "Dinheiro"]], ui.met) + (ui.met === "dinheiro" ? "" : yearNav("y", ui.y, curY() + 1));
+    if (ui.met === "dinheiro") {
+      const l = sorted(mem.savings);
+      return head + (l.length > 1 ? `<section class="card p wide"><div><span class="muted">Total guardado em ${l.length} metas</span><div class="num" style="font-size:28px;overflow-wrap:anywhere">${brl(l.reduce((s, [, g]) => s + saved(g), 0))}</div></div></section>` : "")
+        + `<div class="wide">${btn("newSav", "Nova meta de dinheiro", "main full", "", "plus")}</div>` + (l.map(([id, g]) => savCard(id, g)).join("") || `<div class="card p wide"><p>Nenhuma meta de dinheiro ainda. Crie a primeira, como uma viagem ou um presente, e anote aqui cada valor que guardar.</p></div>`);
+    }
     if (ui.met === "revisao") {
       const m = `${ui.y}-${pad(ui.rev)}`, r = mem.reviews.get(m) || {}, last = `${m}-${pad(new Date(ui.y, ui.rev, 0).getDate())}`, to = last < today() ? last : today(), tot = p => m + "-01" > today() ? 0 : total(p, m + "-01", to);
       return head + `<div class="months wide">${M3.map((n, i) => `<button type="button" data-a="rev" data-x="${i + 1}" aria-pressed="${ui.rev === i + 1}">${n}</button>`).join("")}</div>
@@ -507,11 +534,11 @@ function render(top) {
   flushText();
   const t = TABS.find(x => x[0] === ui.tab), home = ui.tab === "inicio", y = scrollY;
   const a = document.activeElement, fs = a?.id ? "#" + CSS.escape(a.id) : a?.dataset?.a ? `[data-a="${a.dataset.a}"][data-x="${CSS.escape(a.dataset.x || "")}"]` : "";
-  const det = !!$("details[open]"), mx = $(".months")?.scrollLeft;
+  const det = new Set([...document.querySelectorAll("details[open]")].map(d => d.dataset.k || "")), mx = $(".months")?.scrollLeft;
   $("#app").innerHTML = `<header class="${home ? "home" : ""}"><div class="row between"><div>${home ? `<p class="date">${cap(long(today()))}</p>` : ""}<h1>${home ? "Meu Ano" : t[1]}</h1></div><button type="button" class="ib badge" data-a="settings" data-x="" aria-label="Backup e configurações">${ic("settings")}<span id="bd"></span></button></div></header>
   <main class="${home ? "home" : ""}">${V[ui.tab]()}</main>
   <nav class="bar" aria-label="Seções">${TABS.map(([k, n, i]) => `<button type="button" data-a="tab" data-x="${k}" ${k === ui.tab ? `aria-current="page"` : ""}><span>${ic(i)}</span>${n}</button>`).join("")}</nav>`;
-  if (det && $("details")) $("details").open = true;
+  for (const d of document.querySelectorAll("details")) d.open = det.has(d.dataset.k || "");
   if ($(".months")) { if (mx != null) $(".months").scrollLeft = mx; else $(".months [aria-pressed=true]").scrollIntoView({ inline: "center", block: "nearest" }); }
   scrollTo(0, top ? 0 : y);
   if (fs && !top) $(fs)?.focus({ preventScroll: true });
@@ -547,7 +574,7 @@ addEventListener("resize", () => chart());
 addEventListener("hashchange", () => { if (location.hash.startsWith("#convite=")) location.reload(); });
 
 let toastT = 0, undo = null;
-function toast(msg, fn) { undo = fn || null; $("#toast").innerHTML = `<div><span>${esc(msg)}</span>${fn ? `<button type="button" data-a="undo" data-x="">Desfazer</button>` : ""}</div>`; clearTimeout(toastT); toastT = setTimeout(() => $("#toast").innerHTML = "", fn ? 7000 : 4000); }
+function toast(msg, fn) { undo = fn || null; $("#toast").innerHTML = `<div><span>${esc(msg)}</span>${fn ? `<button type="button" data-a="undo" data-x="">Desfazer</button>` : ""}</div>`; const b = $("#toast"); if (b.showPopover) { if (b.matches(":popover-open")) b.hidePopover(); b.showPopover(); } /* fica acima da folha aberta */ clearTimeout(toastT); toastT = setTimeout(() => $("#toast").innerHTML = "", fn ? 7000 : 4000); }
 
 /* folhas (janelas de baixo) */
 const sheet = $("#sheet");
@@ -561,6 +588,8 @@ const opt = (l, cur) => l.map(([k, n]) => `<option value="${k}" ${String(k) === 
 const S = {
   task(id, freq) { const t = mem.tasks.get(id) || { freq }; openSheet(form("task", id, id ? "Editar entrega" : "Nova entrega", `<label class="f">O que você vai entregar?<input id="s1" name="text" maxlength="120" required value="${esc(t.text)}" placeholder="1 episódio de podcast"></label><label class="f">Repetição<select id="s2" name="freq">${opt([["day", "Todo dia"], ["week", "Uma vez por semana"]], t.freq)}</select></label>`, id && "delTask")); },
   goal(id) { const g = mem.goals.get(id) || { period: ui.q ? "t" + ui.q : "ano", y: ui.y }, ys = Array.from({ length: curY() + 2 - FIRST }, (_, i) => FIRST + i); openSheet(form("goal", id, id ? "Editar meta" : "Nova meta", `<label class="f">Meta<input id="s1" name="title" maxlength="140" required value="${esc(g.title)}" placeholder="Conversar em inglês com segurança"></label><div class="row"><label class="f grow">Período<select id="s2" name="period">${opt(PERIODS, g.period)}</select></label><label class="f" style="width:110px">Ano<select id="s4" name="y">${opt(ys.map(y => [y, y]), g.y || FIRST)}</select></label></div><label class="f">Passos, um por linha (opcional)<textarea id="s3" name="ms" placeholder="Terminar 10 podcasts&#10;Fazer 5 conversas">${esc((g.ms || []).map(m => m.t).join("\n"))}</textarea></label>`, id && "delGoal")); },
+  sav(id) { const g = mem.savings.get(id) || {}, y0 = new Date().getFullYear(), dy = g.due ? +g.due.slice(0, 4) : 0, ys = [...new Set([...Array.from({ length: 11 }, (_, i) => y0 + i), ...(dy ? [dy] : [])])].sort((a, b) => a - b); openSheet(form("sav", id, id ? "Editar meta de dinheiro" : "Nova meta de dinheiro", `<label class="f">Para que é o dinheiro?<input id="s1" name="title" maxlength="60" required value="${esc(g.title)}" placeholder="Viagem de férias"></label><label class="f">Valor da meta (R$)<input id="s2" name="target" inputmode="decimal" autocomplete="off" required value="${g.target ? nf(g.target / 100, 2) : ""}" placeholder="1.500,00"></label><div class="row"><label class="f grow">Prazo (opcional)<select id="s3" name="m">${opt([["", "Sem prazo"], ...MES.map((m, i) => [pad(i + 1), cap(m)])], g.due ? g.due.slice(5) : "")}</select></label><label class="f" style="width:110px">Ano<select id="s4" name="y">${opt(ys.map(y => [y, y]), dy || curY())}</select></label></div>`, id && "delSav")); },
+  dep(id, out) { const g = mem.savings.get(id); if (!g) return; if (out && saved(g) <= 0) return toast("Ainda não há dinheiro guardado nesta meta"); openSheet(form("dep", id + (out ? "|-1" : "|1"), out ? "Retirar dinheiro" : "Guardar dinheiro", `<p style="overflow-wrap:anywhere">${esc(g.title)}<br><span class="muted">Guardado até agora: ${brl(saved(g))}</span></p><label class="f">Valor (R$)<input id="s1" name="v" inputmode="decimal" autocomplete="off" required placeholder="150,00"></label><label class="f">Data<input id="s2" name="d" type="date" max="${today()}" value="${today()}" required></label>`)); },
   reward(id) { const r = mem.rewards.get(id) || { p: "gym", mode: "seq", days: 10, from: today() }; openSheet(form("reward", id, id ? "Editar prêmio" : "Novo prêmio", `<label class="f">Meu prêmio<input id="s1" name="name" maxlength="120" required value="${esc(r.name)}" placeholder="Um dia de spa em casa"></label><label class="f">Hábito<select id="s2" name="p">${opt(Object.entries(PIL).map(([k, v]) => [k, v.n]), r.p)}</select></label><div class="row"><label class="f grow">Dias<input id="s3" name="days" inputmode="numeric" required value="${r.days}"></label><label class="f grow">Contagem<select id="s4" name="mode">${opt([["seq", "Seguidos"], ["tot", "No total"]], r.mode)}</select></label></div><p class="muted">Para academia, “No total” deixa os dias de descanso não atrapalharem.</p><label class="f">Contar a partir de<input id="s5" type="date" name="from" required value="${r.from}"></label>`, id && "delReward")); },
   limit() { openSheet(form("limit", "", "Limite diário", `<label class="f">Calorias por dia<input id="s1" name="v" inputmode="numeric" required value="${conf().lim || KCAL_LIMIT}"></label><p class="muted">Mínimo de ${nf(LIMIT_MIN)} kcal. Vale para os próximos registros. Uma nutricionista pode dizer o valor certo para você.</p>`)); },
   settings() { openSheet(`<div class="in">${sh("Backup e conta")}<div class="card"><p class="row">${ic("cloud")}<span id="syncmsg">${esc(syncText())}</span></p>${syncErr === "auth" ? btn("relogin", "Entrar de novo", "main") : btn("syncnow", "Sincronizar agora", "full")}</div>
@@ -605,7 +634,14 @@ const A = {
   skinAll(x) { const [w, k] = x.split("|"), o = { ...day(k).skin }, on = SKIN[w].every(([s]) => o[s]); for (const [s] of SKIN[w]) on ? delete o[s] : o[s] = true; act(() => saveDay(k, { skin: Object.keys(o).length ? o : null })); },
   task(x) { const [id, k] = x.split("|"), at = taskDay(id, mem.tasks.get(id), k), d = at || k, o = { ...day(d).en }; at ? delete o[id] : o[id] = true; act(() => saveDay(d, { en: Object.keys(o).length ? o : null })); },
   newTask: f => S.task("", f), editTask: id => S.task(id), newGoal: () => S.goal(""), editGoal: id => S.goal(id), newReward: () => S.reward(""), editReward: id => S.reward(id), limit: () => S.limit(), settings: () => S.settings(), password: () => S.password(),
-  delTask: id => del("tasks", id, "Entrega apagada"), delGoal: id => del("goals", id, "Meta apagada"), delReward: id => del("rewards", id, "Prêmio apagado"), delW: id => del("weights", id, "Registro apagado"),
+  delTask: id => del("tasks", id, "Entrega apagada"), delGoal: id => del("goals", id, "Meta apagada"), delReward: id => del("rewards", id, "Prêmio apagado"), delSav: id => del("savings", id, "Meta apagada"), delW: id => del("weights", id, "Registro apagado"),
+  newSav: () => S.sav(""), editSav: id => S.sav(id), depIn: id => S.dep(id), depOut: id => S.dep(id, true),
+  delDep(x) {
+    const [id, dep] = x.split("|"), g = mem.savings.get(id), i = g ? g.deps.findIndex(d => d.id === dep) : -1; if (i < 0) return; const old = g.deps[i];
+    if (saved(g) - old.v < 0) return toast("Sem esse valor, as retiradas passam do total. Apague uma retirada antes.");
+    act(() => put("savings", id, { ...g, deps: g.deps.filter(d => d.id !== dep) }));
+    toast("Registro apagado", () => { const n = mem.savings.get(id); if (n && !n.deps.some(d => d.id === dep)) act(() => put("savings", id, { ...n, deps: [...n.deps.slice(0, i), old, ...n.deps.slice(i)] })); });
+  },
   async delPhoto(k) { const s = await getPhoto(k); await act(async () => { await put("photos", k, null); urls.delete(k); await entry(k, { photo: null }); }); toast("Foto removida", () => act(async () => { await put("photos", k, { src: s }); await entry(k, { photo: true }); })); },
   ms(x) { const [id, i] = x.split("|"), g = structuredClone(mem.goals.get(id)); g.ms[i].done = !g.ms[i].done; act(() => put("goals", id, g)); },
   goalDone(id) { const g = mem.goals.get(id); act(() => put("goals", id, { ...g, done: !g.done })); },
@@ -640,6 +676,19 @@ const F = {
   min(k, f) { const s = f.get("v").trim(), v = s ? int(s) : 0; if (!(v >= 0 && v <= 1440)) return toast("Digite os minutos do dia"); document.activeElement?.blur(); act(() => saveDay(k, { min: v || null })); toast("Minutos salvos"); },
   task(id, f) { const t = f.get("text").trim(); if (!t) return; const o = mem.tasks.get(id) || { at: Date.now() }; closeSheet(); act(() => put("tasks", id || nid(), { ...o, text: t, freq: f.get("freq") })); },
   goal(id, f) { const t = f.get("title").trim(); if (!t) return; const o = mem.goals.get(id) || { at: Date.now() }, old = [...(o.ms || [])]; const ms = f.get("ms").split("\n").map(s => s.trim().slice(0, 200)).filter(Boolean).slice(0, 50).map(s => { const i = old.findIndex(m => m.t === s); return { t: s, done: i >= 0 ? old.splice(i, 1)[0].done : false }; }); closeSheet(); act(() => put("goals", id || nid(), { ...o, title: t, period: f.get("period"), y: +f.get("y"), ms })); },
+  sav(id, f) {
+    const t = f.get("title").trim(), v = cents(f.get("target")), o = mem.savings.get(id) || { at: Date.now(), deps: [] }, due = f.get("m") ? `${f.get("y")}-${f.get("m")}` : "";
+    if (!t) return toast("Dê um nome para a meta"); if (badMoney(v)) return toast(badMoney(v));
+    if (due && due !== o.due && due < today().slice(0, 7)) return toast("Escolha um prazo a partir deste mês");
+    const g = { ...o, title: t, target: v }; if (due) g.due = due; else delete g.due;
+    closeSheet(); act(() => put("savings", id || nid(), g));
+  },
+  dep(x, f) {
+    const [id, sg] = x.split("|"), g = mem.savings.get(id), v = cents(f.get("v")), d = f.get("d"); if (!g) return closeSheet();
+    if (badMoney(v)) return toast(badMoney(v)); if (!okDate(d) || d > today()) return toast("Escolha uma data até hoje");
+    if (sg === "-1" && v > saved(g)) return toast(`Você tem ${brl(saved(g))} para retirar`);
+    closeSheet(); act(() => put("savings", id, { ...g, deps: [...g.deps, { id: nid(), d, v: v * sg }] })); toast(sg === "-1" ? "Valor retirado" : "Valor guardado");
+  },
   reward(id, f) { const n = f.get("name").trim(), d = int(f.get("days")); if (!n) return; if (!(d >= 1 && d <= 366)) return toast("Escolha de 1 a 366 dias"); const o = mem.rewards.get(id) || { at: Date.now() }; closeSheet(); setTimeout(() => act(() => put("rewards", id || nid(), { ...o, name: n, p: f.get("p"), mode: f.get("mode"), days: d, from: f.get("from") })), 200); },
   limit(x, f) { const v = int(f.get("v")); if (!(v >= LIMIT_MIN && v <= 6000)) return toast(`Escolha um valor a partir de ${nf(LIMIT_MIN)} kcal`); closeSheet(); act(async () => { await put("config", "main", { ...conf(), lim: v }); if (day(today()).kcal) await saveDay(today(), { lim: v }); }); },
   async password(x, f) { const er = $("#ferr"); if (f.get("a") !== f.get("b")) return er.textContent = "As senhas não são iguais."; const { error } = await sb.auth.updateUser({ password: f.get("a") }); if (error) return er.textContent = "Não deu para trocar agora. Verifique a internet e use uma senha diferente da atual."; closeSheet(); toast("Senha trocada"); },
@@ -697,7 +746,7 @@ document.addEventListener("change", async e => {
       const rows = []; for (const k of KINDS) for (const [id, d] of Object.entries(j.data[k] || {})) if (valid(k, id, d)) rows.push([k, id, d]);
       if (!rows.length) throw 0; backup = rows;
       const n = k => rows.filter(r => r[0] === k).length;
-      openSheet(`<div class="in">${sh("Importar backup")}<p>O arquivo tem ${pl(n("days"), "dia registrado", "dias registrados")}, ${pl(n("entries"), "página de diário", "páginas de diário")}, ${pl(n("photos"), "foto", "fotos")} e ${pl(n("goals"), "meta", "metas")}.</p>${btn("mergeB", "Juntar com o que já tenho", "main full")}<p class="muted">Se o mesmo dia existir nos dois, vale o do arquivo.</p>${btn("replB", "Substituir tudo pelo arquivo", "ghost full")}<p class="muted">Apaga do app o que não estiver no arquivo.</p></div>`);
+      openSheet(`<div class="in">${sh("Importar backup")}<p>O arquivo tem ${pl(n("days"), "dia registrado", "dias registrados")}, ${pl(n("entries"), "página de diário", "páginas de diário")}, ${pl(n("photos"), "foto", "fotos")}, ${pl(n("goals"), "meta", "metas")} e ${pl(n("savings"), "meta de dinheiro", "metas de dinheiro")}.</p>${btn("mergeB", "Juntar com o que já tenho", "main full")}<p class="muted">Se o mesmo dia existir nos dois, vale o do arquivo.</p>${btn("replB", "Substituir tudo pelo arquivo", "ghost full")}<p class="muted">Apaga do app o que não estiver no arquivo.</p></div>`);
     } catch { toast("Esse arquivo não é um backup do Meu Ano"); }
   }
   el.value = "";
@@ -706,7 +755,7 @@ function valid(k, id, d) {
   if (!d || typeof d !== "object" || Array.isArray(d) || !/^[\w-]{1,80}$/.test(id)) return false;
   if (["days", "weights", "entries", "photos"].includes(k) && (!DATE.test(id) || key(dt(id)) !== id)) return false;
   const str = v => typeof v === "string", nn = v => v == null || (typeof v === "number" && isFinite(v));
-  return { days: () => nn(d.kcal) && nn(d.lim) && nn(d.min), weights: () => typeof d.kg === "number", tasks: () => str(d.text) && ["day", "week"].includes(d.freq), rewards: () => str(d.name) && !!PIL[d.p] && Number.isInteger(d.days) && d.days > 0 && DATE.test(d.from) && d.from > "2020", goals: () => str(d.title) && nn(d.y) && PERIODS.some(p => p[0] === d.period) && (!d.ms || Array.isArray(d.ms) && d.ms.every(m => m && str(m.t))), reviews: () => /^\d{4}-\d{2}$/.test(id), entries: () => d.text == null || str(d.text), photos: () => okPhoto(d.src) && d.src.length < 5e5, config: () => id === "main" && nn(d.lim) }[k]();
+  return { days: () => nn(d.kcal) && nn(d.lim) && nn(d.min), weights: () => typeof d.kg === "number", tasks: () => str(d.text) && ["day", "week"].includes(d.freq), rewards: () => str(d.name) && !!PIL[d.p] && Number.isInteger(d.days) && d.days > 0 && DATE.test(d.from) && d.from > "2020", goals: () => str(d.title) && nn(d.y) && PERIODS.some(p => p[0] === d.period) && (!d.ms || Array.isArray(d.ms) && d.ms.every(m => m && str(m.t))), savings: () => str(d.title) && Number.isSafeInteger(d.target) && d.target > 0 && nn(d.at) && (d.due == null || str(d.due) && MONTH.test(d.due)) && Array.isArray(d.deps) && d.deps.every(x => x && str(x.id) && /^[\w-]{1,80}$/.test(x.id) && okDate(x.d) && Number.isSafeInteger(x.v) && x.v !== 0) && new Set(d.deps.map(x => x.id)).size === d.deps.length && Number.isSafeInteger(saved(d)) && saved(d) >= 0, reviews: () => /^\d{4}-\d{2}$/.test(id), entries: () => d.text == null || str(d.text), photos: () => okPhoto(d.src) && d.src.length < 5e5, config: () => id === "main" && nn(d.lim) }[k]();
 }
 async function restore(all) {
   const rows = backup; if (!rows) return; backup = null; openSheet(`<div class="in"><h2 id="sheet-title">Importando…</h2><p>Não feche o app.</p></div>`);
@@ -734,6 +783,7 @@ function login(msg = "") {
 }
 async function start(id) {
   await openLocal(id);
+  if (await meta("kinds") !== KINDS.join()) { await setMeta("cur", ""); await setMeta("kinds", KINDS.join()); } // tipo novo: relê a nuvem, pois a versão antiga pulava o que não conhecia
   if (!await meta("ready")) { // primeira vez neste aparelho: busca tudo antes de mostrar
     $("#app").innerHTML = `<p class="boot">Buscando seus dados…</p>`;
     try { await pull(false); await setMeta("ready", 1); } catch { uid = null; idb.close(); $("#app").innerHTML = `<div class="boot"><p>Não consegui buscar seus dados. Verifique a internet.</p><p style="margin-top:16px"><button class="btn main" onclick="location.reload()">Tentar de novo</button></p></div>`; return; }
