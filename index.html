@@ -169,6 +169,24 @@ dialog:focus,dialog:focus-visible{outline:none}
 #fsug{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#fsug::-webkit-scrollbar{display:none}#fsug button{white-space:nowrap;flex:none}
 .edb{padding:2px 0 14px;display:grid;gap:10px}.edb p{margin:0}.qs{display:flex;gap:6px}.qs button{flex:1;min-width:0;min-height:46px;border-radius:14px;background:var(--pink2);color:var(--rose2);font-weight:800;padding:0}.qs button[aria-pressed=true]{background:var(--rose);color:#fff}.edb .sizes button{background:var(--yellow2)}.fline svg{transition:transform .15s}.fline[aria-expanded=true] svg{transform:rotate(90deg)}.edb .row.wrap{gap:4px 18px}
 .edb .link{justify-self:start;min-height:40px}
+.meal{margin:0 -10px;padding:0 10px;border-radius:18px}.mhead{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;text-align:left}.mhead svg{width:18px;height:18px;opacity:.45;transition:transform .15s}.mhead[aria-expanded=true] svg{transform:rotate(90deg)}.meal.on{background:var(--pink2)}.meal .items{padding-bottom:6px}.meal>p{padding-bottom:14px;margin:0}.meal.on .qs button{background:#fff}.meal.on .qs button[aria-pressed=true]{background:var(--rose)}
+
+/* movimento */
+button,.btn,.ck,.ico,select,input,textarea,.drop,.card,.meal{transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .2s,color .2s,border-color .2s,box-shadow .2s,opacity .2s}
+.btn:active,.qs button:active,.sizes button:active,.fchips button:active,.q button:active,.months button:active,.gal button:active,.big:active{transform:scale(.95)}
+.ib:active,.pil .top>button:active .ck,.item:active .ck{transform:scale(.88)}
+.fline:active,.mhead:active,.pil .open:active,.item:active{opacity:.6}.link:active{opacity:.55}
+nav.bar button:active span{transform:scale(.88)}nav.bar span{transition:background-color .22s,transform .16s}
+.tabs{position:relative;isolation:isolate}.tabs [aria-pressed=true]{background:none;box-shadow:none}
+.tabs::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:var(--w,0);height:var(--h,0);transform:translate(var(--l,0),var(--t,0));background:#fff;border-radius:16px;box-shadow:0 1px 4px #8f2c5026;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}.tabs.still::before{transition:none}
+.tabs button:active{transform:scale(.96)}
+.barr i{transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.sw i{transition:background-color .2s}.sw i::after{transition:left .24s cubic-bezier(.3,1.4,.5,1)}
+.gone{pointer-events:none}[data-n]{font-variant-numeric:tabular-nums}
+dialog[open]{animation:sobe .28s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:surge .2s}
+#toast div{animation:pula .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes sobe{from{transform:translateY(60px);opacity:0}}@keyframes surge{from{opacity:0}}@keyframes pula{from{transform:translateY(16px) scale(.96);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important}}
 
 </style>
 </head>
@@ -609,13 +627,16 @@ function foodCards(k) {
   const c = fcfg(), ms = mealsOf(k), freq = {};
   for (let i = 0, d = today(); i < 45; i++, d = add(d, -1)) for (const m of mealsOf(d)) if (m.t) freq[m.t] = (freq[m.t] || 0) + 1;
   const fr = Object.keys(freq).sort((a, b) => freq[b] - freq[a]).slice(0, 4);
-  const l = kList(k), miss = ms.flatMap(m => m.its).filter(i => i.k == null || fOpen(i)).map(i => i.n), wk = Array.from({ length: 7 }, (_, i) => kList(add(k, -i))).filter(x => x.length), avg = wk.length > 1 ? wk.reduce((s, x) => s + kSum(x), 0) / wk.length : 0;
+  const l = kList(k), miss = [...new Set(ms.flatMap(m => m.its).filter(i => i.k == null || fOpen(i)).map(i => i.n))], wk = Array.from({ length: 7 }, (_, i) => kList(add(k, -i))).filter(x => x.length), avg = wk.length > 1 ? wk.reduce((s, x) => s + kSum(x), 0) / wk.length : 0;
   return `<section class="card"><h2>O que você comeu?</h2><div class="tabs">${MEALS.map((m, i) => `<button type="button" data-a="fMeal" data-x="${i}" aria-pressed="${i === ui.meal}">${m}</button>`).join("")}</div>
     <div><textarea id="ftx" data-ft="1" enterkeyhint="done" style="min-height:84px" aria-label="O que você comeu" placeholder="Escreva do seu jeito: 1 onigiri, missoshiru e salada">${esc(ui.ftx)}</textarea><div id="fsug" class="fchips">${fSugs()}</div></div>${btn("fGo", "Adicionar", "main full")}
     ${fr.length ? `<div><p class="muted">Repetir com um toque</p><div class="fchips">${fr.map(t => `<button type="button" data-a="fRep" data-x="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>` : ""}</section>
-  <section class="card" id="fday"><h2>Refeições do dia</h2>${ms.length ? `<div>${MEALS.map((n, j) => { const a = ms.map((m, i) => [m, i]).filter(([m]) => m.m === j); return a.length ? `<h3 style="margin:10px 0 2px">${n}</h3><ul class="items">${a.map(([m, i]) => m.its.map((y, z) => `<li><button type="button" class="fline" data-a="fEd" data-x="${i}|${z}" aria-expanded="${isEd(i, z)}" aria-label="Ajustar ${esc(y.n)}"><span class="grow">${esc(y.n)} ${fAmt(y) ? `<span class="muted">${esc(fAmt(y))}</span>` : ""}</span>${c.show ? y.k == null ? `<span class="muted">–</span>` : fOpen(y) ? "" : `<span>${frg(y.k)}</span>` : ""}${ic("chevron-right")}</button>${edBox(y, i, z)}</li>`).join("")).join("")}</ul>` : ""; }).join("")}</div>` : `<p class="muted">Nada anotado neste dia.</p>`}
+  <section class="card" id="fday"><h2>Refeições do dia</h2>${MEALS.map((n, j) => { // só a refeição escolhida fica aberta; as outras viram uma linha
+    const a = ms.map((m, i) => [m, i]).filter(([m]) => m.m === j), its = a.flatMap(([m]) => m.its), on = j === ui.meal; if (!its.length && !on) return "";
+    const ks = its.filter(y => y.k != null && !fOpen(y)), ask = c.show && its.some(fOpen), sum = c.show && ks.length ? `${nf(kSum(ks))} kcal` : its.length ? pl(its.length, "comida", "comidas") : "";
+    return `<div data-key="meal${j}" class="meal${on ? " on" : ""}"><button type="button" class="mhead" data-a="fMeal" data-x="${j}" aria-expanded="${on}"><b class="grow">${n}</b><span class="muted" data-n>${ask && !on ? "falta dizer quanto" : sum}</span>${ic("chevron-right")}</button>${on ? its.length ? `<ul class="items">${a.map(([m, i]) => m.its.map((y, z) => `<li data-key="${m.at || i}-${z}-${esc(y.n)}"><button type="button" class="fline" data-a="fEd" data-x="${i}|${z}" aria-expanded="${isEd(i, z)}" aria-label="Ajustar ${esc(y.n)}"><span class="grow">${esc(y.n)} ${fAmt(y) ? `<span class="muted">${esc(fAmt(y))}</span>` : ""}</span>${c.show ? y.k == null ? `<span class="muted">–</span>` : fOpen(y) ? "" : `<span data-n>${frg(y.k)}</span>` : ""}${ic("chevron-right")}</button>${edBox(y, i, z)}</li>`).join("")).join("")}</ul>` : `<p class="muted">Nada anotado aqui ainda.</p>` : ""}</div>`; }).join("")}
     ${day(k).kcal ? `<div class="row"><span class="grow">Total digitado antes: ${nf(day(k).kcal)} kcal</span><button type="button" class="ib" data-a="kzero" data-x="${k}" aria-label="Apagar total digitado">${ic("trash-2")}</button></div>` : ""}
-    ${c.show && l.length ? `<p><b>Total: ${kText(l)}</b>${miss.length ? `<br><span class="muted">Sem contar ${miss.map(n => esc(n.toLowerCase())).join(", ")}.</span>` : ""}${avg ? `<br><span class="muted">Média dos últimos dias: cerca de ${nf(frd(avg))} kcal</span>` : ""}</p>` : ""}
+    ${c.show && l.length ? `<p><b data-n>Total: ${kText(l)}</b>${miss.length ? `<br><span class="muted">Sem contar ${miss.map(n => esc(n.toLowerCase())).join(", ")}.</span>` : ""}${avg ? `<br><span class="muted">Média dos últimos dias: cerca de ${nf(frd(avg))} kcal</span>` : ""}</p>` : ""}
     <button type="button" class="sw" role="switch" aria-checked="${c.show}" data-a="fShow"><i></i>Mostrar calorias estimadas</button>
     ${c.show ? `<p class="muted">${conf().lim ? `Sua referência: ${nf(conf().lim)} kcal por dia. ` : ""}<button type="button" class="link" data-a="limit">${conf().lim ? "Mudar" : "Definir uma referência diária"}</button></p><details data-k="fontes"><summary class="link">De onde vêm os números</summary><p class="muted">TACO 4ª edição (Unicamp), Tabela Padrão de Composição de Alimentos do Japão 2020 (MEXT) e USDA SR28. Pratos misturados são calculados pelos ingredientes ou estimados. A conta é: quantidade × peso médio de 1 × calorias por grama. O peso médio é aproximado; se você souber o peso real, toque na comida e corrija. Isto não substitui a orientação de nutricionista.</p>${c.unk.length ? `<p style="overflow-wrap:anywhere"><b>Comidas que faltam na lista:</b> ${c.unk.map(esc).join(", ")}</p>${btn("fCopy", "Copiar lista", "full")}` : ""}</details>` : ""}</section>`;
 }
@@ -628,7 +649,7 @@ function edBox(y, i, z) { // ajuste na própria lista: um toque já vale, sem sa
   if (!x) return `<div class="edb">${c.show ? `<p>Quanto foi, mais ou menos?</p><div class="sizes">${SIZES.map((s, j) => `<button type="button" data-a="fSize" data-x="${id}|${j}">${s[0]}<small>${s[1]}</small></button>`).join("")}</div>` : ""}<div class="row wrap">${lk("É parecida com…", "fLike")}${c.show ? lk("Sei as calorias", "fKnow") : ""}${lk("Apagar", "fDel")}</div></div>`;
   if (!known) return `<div class="edb"><div class="qs" role="group" aria-label="Quantas porções">${[.5, 1, 1.5, 2].map(q => `<button type="button" data-a="fN" data-x="${id}|${q}" aria-pressed="${y.q === q}">${qtx(q)}</button>`).join("")}</div><div class="row wrap">${lk("Trocar comida", "fLike")}${lk("Apagar", "fDel")}</div></div>`;
   const u = x.m < 0 ? "" : x.f.m[x.m][0], w = x.m < 0 ? 0 : fgw(x), un = ML.test(u) ? "ml" : "g", own = x.w && fcfg().w[fwk(x)] !== x.w;
-  return `<div class="edb">${ask ? `<p>${/^(colher|concha|unidade|fatia|peça|porção|tigela|xícara|lata|folha|bola|caixinha|taça|dose|cuia|escumadeira)$/.test(u) ? "Quantas" : "Quantos"} ${esc(fpl(2, u))}?</p>` : ""}
+  return `<div class="edb" data-key="e${id}">${ask ? `<p>${/^(colher|concha|unidade|fatia|peça|porção|tigela|xícara|lata|folha|bola|caixinha|taça|dose|cuia|escumadeira)$/.test(u) ? "Quantas" : "Quantos"} ${esc(fpl(2, u))}?</p>` : ""}
     ${x.m < 0 ? "" : `<div class="qs" role="group" aria-label="Quantidade de ${esc(y.n)}">${QS({ ...x, d: y.d }).map(q => `<button type="button" data-a="fN" data-x="${id}|${q}" aria-pressed="${!ask && x.q === q}">${qtx(q)}</button>`).join("")}</div>`}
     ${on ? `<div class="row"><label class="pes">${x.m < 0 || x.q === 1 || ask ? "Peso" : "Peso total"} <input data-fw="${id}" id="fw" inputmode="decimal" ${ask ? 'placeholder="?"' : `value="${fnf(Math.round((x.m < 0 ? x.q : x.q * w) * 10) / 10)}"`}> ${un}</label>${x.f.m.some(m => m[1] !== x.f.m[0][1]) ? `<select class="grow" data-fm="${id}" id="fm" aria-label="Medida">${x.f.m.map((m, j) => `<option value="${j}" ${j === x.m ? "selected" : ""}>${esc(m[0])}</option>`).join("")}${x.m < 0 ? '<option value="-1" selected>g</option>' : ""}</select>` : ""}</div>
     ${x.m < 0 || ask || !c.show ? "" : `<p class="muted">${own ? `Só nesta vez. A média é ${fnf(fcfg().w[fwk(x)] ?? x.f.m[x.m][1])} ${un} por ${esc(u)}.` : `1 ${esc(u)} = ${fnf(w)} ${un}, ${fcfg().w[fwk(x)] ? "o seu peso" : "em média"}. ${src(x)}`}</p>`}${own ? lk(`Usar sempre ${fnf(x.w)} ${un} por ${esc(u)}`, "fKeep") : ""}
@@ -727,19 +748,72 @@ const words = t => (t || "").trim().split(/\s+/).filter(Boolean).length;
 let renderT = 0, dayWin = null;
 const typing = () => { const a = document.activeElement; return a && a.closest("main") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "file"; };
 function laterRender() { clearTimeout(renderT); renderT = setTimeout(() => typing() ? laterRender() : render(), typing() ? 1500 : 250); }
+/* ===== Movimento: atualiza só o que mudou, para o botão tocado continuar na tela e poder animar ===== */
+const calm = matchMedia("(prefers-reduced-motion:reduce)"), EASE = "cubic-bezier(.2,.8,.2,1)";
+const mv = (el, frames, duration, easing = EASE) => calm.matches || !el.animate ? null : el.animate(frames, { duration, easing });
+const kid = p => [...p.childNodes].filter(n => !n._gone);
+const kOf = n => n.nodeType !== 1 ? "" : n.id ? "#" + n.id : n.dataset?.key ? "k" + n.dataset.key : n.dataset?.photo ? "p" + n.dataset.photo : n.dataset?.a ? n.dataset.a + "|" + (n.dataset.x || "") : n.dataset?.f ? "f" + n.dataset.f + "|" + (n.dataset.x || "") : "";
+const GROW = ".edb,li,ul.items,.pil .body,.unk";
+function grow(el) { // abre empurrando o resto com suavidade
+  if (calm.matches || !el.matches?.(GROW)) return; const h = el.offsetHeight; if (!h) return; const cs = getComputedStyle(el);
+  el.style.overflow = "hidden"; const a = mv(el, [{ height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0 }, { height: h + "px", opacity: 1, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom }], 240); const end = () => { el.style.overflow = ""; }; if (a) a.onfinish = a.oncancel = end; else end();
+}
+function drop(el) {
+  if (calm.matches || el.nodeType !== 1 || !el.matches(GROW) || !el.offsetHeight) return el.remove();
+  el._gone = true; el.inert = true; el.setAttribute("aria-hidden", "true"); el.className += " gone"; for (const x of [el, ...el.querySelectorAll("[id],[data-a],[data-k],[data-key]")]) for (const a of ["id", "data-a", "data-x", "data-k", "data-key"]) x.removeAttribute(a);
+  const h = el.offsetHeight; el.style.overflow = "hidden"; const a = mv(el, [{ height: h + "px", opacity: 1 }, { height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0 }], 170); if (a) a.onfinish = a.oncancel = () => el.remove(); else el.remove();
+}
+function count(el, from, to) { // o número corre até o valor novo
+  const pre = to.match(/^[^\d]*/)[0], a = int((from.match(/[\d.]+/) || [""])[0].replace(/\./g, "")), b = int((to.match(/[\d.]+/) || [""])[0].replace(/\./g, "")), post = to.slice(pre.length).replace(/^[\d.]+/, ""); cancelAnimationFrame(el._raf);
+  if (calm.matches || !(a >= 0 && b >= 0) || a === b) return; const t0 = performance.now(), D = 320;
+  const f = t => { const p = Math.min(1, Math.max(0, (t - t0) / D)), e = 1 - (1 - p) ** 3; el.textContent = p === 1 ? to : pre + nf(Math.round(a + (b - a) * e)) + post; if (p < 1) el._raf = requestAnimationFrame(f); }; f(t0);
+}
+function morph(a, b) { // deixa "a" igual a "b" reaproveitando os elementos
+  if (a.nodeType !== 1) { if (a.data !== b.data) a.data = b.data; return; }
+  const was = a.getAttribute("aria-pressed"), on = a.classList.contains("on");
+  if (a.dataset?.n != null && b.dataset?.n != null) { const t = b.textContent; if (a._to !== t) { const f = a.textContent; a._to = t; a.textContent = t; count(a, f, t); } return; }
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !(name === "open" || name === "src" && a.dataset.photo || name === "style" && (a.classList.contains("tabs") || a.style.overflow))) a.removeAttribute(name);
+  for (const { name, value } of b.attributes) if (a.getAttribute(name) !== value) { if (name === "style" && a.classList.contains("tabs")) a.style.width = b.style.width; else a.setAttribute(name, value); }
+  const olds = kid(a), pool = new Map(); for (const n of olds) { const k = kOf(n); if (k && !pool.has(k)) pool.set(k, n); }
+  const used = new Set(), want = new Set([...b.childNodes].map(kOf).filter(Boolean)); let i = 0; const skip = () => { while (i < olds.length && used.has(olds[i])) i++; return olds[i]; };
+  for (const n of [...b.childNodes]) {
+    const k = kOf(n); let o = skip(), hit = null;
+    if (k) { const c = pool.get(k); if (c && !used.has(c) && c.nodeName === n.nodeName) hit = c; }
+    else { while (o && kOf(o) && !want.has(kOf(o))) { used.add(o); drop(o); o = skip(); } if (o && !kOf(o) && o.nodeName === n.nodeName) hit = o; }
+    if (hit) { used.add(hit); if (hit !== o) a.insertBefore(hit, o || null); morph(hit, n); }
+    else { const m = document.importNode(n, true); a.insertBefore(m, o || null); if (m.nodeType === 1) grow(m); }
+  }
+  for (const n of olds) if (!used.has(n)) drop(n);
+  const N = a.nodeName; if (N === "TEXTAREA" || N === "SELECT") { if (a.value !== b.value) a.value = b.value; } else if (N === "INPUT" && a.type !== "file") { if (a.type === "checkbox" || a.type === "radio") a.checked = b.checked; else if (a.value !== b.getAttribute("value") && (b.getAttribute("value") || "") !== a.value) a.value = b.getAttribute("value") || ""; }
+  if (was === "false" && a.getAttribute("aria-pressed") === "true" && !a.closest(".tabs")) mv(a, [{ transform: "scale(.94)" }, { transform: "scale(1.06)", offset: .55 }, { transform: "none" }], 260, "ease-out");
+  if (!on && a.classList.contains("on")) { const c = a.matches(".ck") ? a : a.querySelector(".ck"); if (c) mv(c, [{ transform: "scale(.8)" }, { transform: "scale(1.16)", offset: .5 }, { transform: "none" }], 320, "ease-out"); }
+}
+function pills() { // a marca branca desliza entre as abas
+  for (const t of document.querySelectorAll(".tabs")) { const b = t.querySelector("[aria-pressed=true]"); if (!b) continue; const v = [b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight]; if (!v[2]) continue; const first = !t.style.getPropertyValue("--w"); if (first) t.classList.add("still"); ["--l", "--t", "--w", "--h"].forEach((k, i) => t.style.setProperty(k, v[i] + "px")); if (first) { t.offsetWidth; t.classList.remove("still"); } }
+}
+let seen = "";
 function render(top) {
   if (!uid) return;
   flushText();
   const t = TABS.find(x => x[0] === ui.tab), home = ui.tab === "inicio", y = scrollY;
   const a = document.activeElement, fs = a?.id ? "#" + CSS.escape(a.id) : a?.dataset?.a ? `[data-a="${a.dataset.a}"][data-x="${CSS.escape(a.dataset.x || "")}"]` : "";
   const det = new Set([...document.querySelectorAll("details[open]")].map(d => d.dataset.k || "")), mx = $(".months")?.scrollLeft;
-  $("#app").innerHTML = `<header class="${home ? "home" : ""}"><div class="row between"><div>${home ? `<p class="date">${cap(long(today()))}</p>` : ""}<h1>${home ? "Meu Ano" : t[1]}</h1></div><button type="button" class="ib badge" data-a="settings" data-x="" aria-label="Backup e configurações">${ic("settings")}<span id="bd"></span></button></div></header>
+  const html = `<header class="${home ? "home" : ""}"><div class="row between"><div>${home ? `<p class="date">${cap(long(today()))}</p>` : ""}<h1>${home ? "Meu Ano" : t[1]}</h1></div><button type="button" class="ib badge" data-a="settings" data-x="" aria-label="Backup e configurações">${ic("settings")}<span id="bd"></span></button></div></header>
   <main class="${home ? "home" : ""}">${V[ui.tab]()}</main>
   <nav class="bar" aria-label="Seções">${TABS.map(([k, n, i]) => `<button type="button" data-a="tab" data-x="${k}" ${k === ui.tab ? `aria-current="page"` : ""}><span>${ic(i)}</span>${n}</button>`).join("")}</nav>`;
+  const app = $("#app"), tpl = document.createElement("template"); tpl.innerHTML = html; const now = [ui.tab, ui.hab, ui.dia, ui.met].join(), same = seen.split(",")[0] === ui.tab, old = $("#app>main");
+  if (!old) app.innerHTML = html;
+  else {
+    if (seen !== now) { const nw = tpl.content.querySelector("main"), keep = same && old.firstElementChild?.matches(".tabs") && nw.firstElementChild?.matches(".tabs"); // tela nova entra inteira; as abas ficam e deslizam
+      for (const n of [...old.childNodes]) if (!(keep && n === old.firstElementChild)) n.remove(); }
+    const box = document.createElement("div"); box.id = "app"; box.append(tpl.content); morph(app, box);
+    if (seen !== now) [...old.children].filter(c => !(same && c.matches(".tabs"))).slice(0, 8).forEach((c, i) => c.animate && !calm.matches && c.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 240, delay: i * 25, easing: EASE, fill: "backwards" }));
+  }
+  seen = now; pills();
   for (const d of document.querySelectorAll("details")) d.open = det.has(d.dataset.k || "");
   if ($(".months")) { if (mx != null) $(".months").scrollLeft = mx; else $(".months [aria-pressed=true]").scrollIntoView({ inline: "center", block: "nearest" }); }
-  scrollTo(0, top ? 0 : y);
-  if (fs && !top) $(fs)?.focus({ preventScroll: true });
+  const to = top ? 0 : y; if (Math.abs(scrollY - to) > 1) scrollTo(0, to);
+  if (fs && !top) { const f = $(fs); if (f && f !== document.activeElement) f.focus({ preventScroll: true }); }
   badge(); chart(); loadPhotos();
 }
 function badge() { const b = $("#bd"); if (b) b.innerHTML = syncErr === "auth" || (syncErr === "erro" && pending.size) ? "<i></i>" : ""; const s = $("#syncmsg"); if (s) s.textContent = syncText(); }
@@ -768,7 +842,8 @@ document.addEventListener("pointerdown", e => {
   if (!e.target.closest?.("#wchart")) return; const x = e.clientX - $("#wchart").getBoundingClientRect().left, p = pts.reduce((a, b) => Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a);
   $("#wdot").setAttribute("cx", p.x); $("#wdot").setAttribute("cy", p.y); $("#wdot").setAttribute("visibility", "visible"); $("#wtip").innerHTML = `<b>${nf(p.v, 1)} kg</b> em ${dt(p.k).toLocaleDateString("pt-BR")}`;
 });
-addEventListener("resize", () => chart());
+addEventListener("resize", () => { chart(); pills(); }); document.fonts?.ready.then(pills);
+document.addEventListener("touchstart", () => {}, { passive: true }); // o iPhone só mostra o "apertado" com isto
 addEventListener("hashchange", () => { if (location.hash.startsWith("#convite=")) location.reload(); });
 
 let toastT = 0, undo = null;
@@ -778,7 +853,7 @@ function toast(msg, fn) { undo = fn || null; $("#toast").innerHTML = `<div><span
 const sheet = $("#sheet");
 function openSheet(html) { sheet.innerHTML = html; if (!sheet.open) { sheet.tabIndex = -1; sheet.autofocus = true; sheet.showModal(); sheet.focus(); history.pushState({ s: 1 }, ""); } sheet.scrollTop = 0; }
 function barFix() { const m = $("meta[name=theme-color]"), c = m.content; m.content = "#FFFBF2"; requestAnimationFrame(() => requestAnimationFrame(() => { m.content = c; })); } // o iPhone deixava o topo escuro depois de fechar a folha
-function closeSheet() { if (sheet.open) { sheet.close(); barFix(); if (history.state?.s) history.back(); } }
+function closeSheet() { if (sheet.open) { sheet.close(); barFix(); setTimeout(barFix, 320); if (history.state?.s) history.back(); } }
 sheet.addEventListener("cancel", e => { e.preventDefault(); closeSheet(); });
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
 const sh = t => `<div class="row between"><h2 id="sheet-title">${t}</h2><button type="button" class="ib" data-a="close" data-x="" aria-label="Fechar">${ic("x")}</button></div>`;
@@ -854,7 +929,7 @@ const A = {
   async noseed() { await put("config", "main", { ...conf(), welcomed: true }); render(); },
   retryInvite: () => openInvite(), leaveInvite: () => location.replace(location.pathname),
   goFood(x) { route("habitos", { hab: "food", meal: nowMeal() }); if (x) $("#ftx")?.focus(); },
-  fMeal: x => { ui.meal = +x; render(); }, fRep: x => { ui.ftx = x; A.fGo(); },
+  fMeal: x => { ui.meal = +x; ui.ed = null; render(); }, fRep: x => { ui.ftx = x; A.fGo(); },
   fGo() {
     const v = ui.ftx.trim().slice(0, 1000); if (!v) return toast("Escreva o que você comeu"); const k = ui.sel, old = mealsOf(k), c = fcfg(), d = fp().parse(v), us = { ...c.u }, its = (d.length ? d : [{ u: v }]).slice(0, 40).map(x => { // sem quantidade: repete a última que ela disse, ou pergunta
       if (x.u || x.f.c) return fItem(x); const l = us[x.f.n];
