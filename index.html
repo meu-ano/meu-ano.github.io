@@ -162,6 +162,10 @@ dialog form,dialog .in{padding:20px 18px calc(22px + env(safe-area-inset-bottom)
 .sw{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;text-align:left}.sw i{width:50px;height:30px;border-radius:15px;background:#D9C3C9;position:relative;flex:none}.sw i::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;left:3px;top:3px;transition:left .15s}.sw[aria-checked=true] i{background:var(--rose)}.sw[aria-checked=true] i::after{left:23px}
 #fres button{display:block;width:100%;text-align:left;min-height:50px;border-top:1px solid var(--line);font-weight:700;padding:6px 0}
 .fline{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;text-align:left;overflow-wrap:anywhere}.fline .grow{min-width:0}.fline svg{width:18px;height:18px;opacity:.45;flex:none}#fsug:empty{display:none}#fsug button{background:var(--pink2)}
+.s3{grid-template-columns:1fr 1fr 1fr}.s3 button{text-align:center;min-height:52px}.s3 button[aria-pressed=true]{background:var(--rose);color:#fff}
+label.f{min-width:0}input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}input::-webkit-date-and-time-value{text-align:left;margin:0}
+.fline .link{min-height:0;display:inline;padding:0}
+dialog:focus,dialog:focus-visible{outline:none}
 
 </style>
 </head>
@@ -570,7 +574,8 @@ const kList = k => mealsOf(k).flatMap(m => m.its).filter(i => i.k != null);
 const kSum = (l, z) => l.reduce((s, i) => s + i.k * (1 + z * (i.e || 0)), 0);
 const kText = l => { const a = frd(kSum(l, -1)), b = frd(kSum(l, 1)); return a === b ? `cerca de ${nf(a)} kcal` : `entre ${nf(a)} e ${nf(b)} kcal`; };
 const fName = n => { const f = [...fcfg().mine, ...fBase, ...fTaco].find(f => f.n === n); return f || null; };
-const fItem = x => x.u ? { n: cap(x.u).slice(0, 80), a: "", k: null, e: 0 } : { n: cap(x.t || x.f.n).slice(0, 80), a: x.f.c && x.q === 1 ? "" : famt(x) + (x.w ? ` (${fnf(x.q * x.w)} g)` : ""), k: fkc(x) == null ? null : fnum(fkc(x)), e: fsrc(x)[1], f: x.f.n, q: x.q, m: x.m < 0 ? "g" : x.f.m[x.m][0], ...(x.w ? { w: x.w } : {}), ...(x.d ? { d: 1 } : {}) };
+const PORT = ["pouco", "normal", "bastante"], fAmt = y => y.d ? PORT[y.p] || "porção comum" : y.a; // sem quantidade escrita, o app não inventa uma
+const fItem = x => x.u ? { n: cap(x.u).slice(0, 80), a: "", k: null, e: 0 } : { n: cap(x.t || x.f.n).slice(0, 80), a: x.f.c && x.q === 1 ? "" : famt(x) + (x.w ? ` (${fnf(x.q * x.w)} g)` : ""), k: fkc(x) == null ? null : fnum(fkc(x)), e: x.d && !x.f.c ? Math.max(fsrc(x)[1], x.p == null ? .3 : .2) : fsrc(x)[1], f: x.f.n, q: x.q, m: x.m < 0 ? "g" : x.f.m[x.m][0], ...(x.w ? { w: x.w } : {}), ...(x.d ? { d: 1 } : {}), ...(x.p != null ? { p: x.p } : {}) };
 const fBack = y => { // da anotação salva de volta para comida + quantidade
   const f = y.f && fName(y.f); if (f) { const m = y.m === "g" ? -1 : Math.max(0, f.m.findIndex(z => z[0] === y.m)); return { f, q: y.q, m, t: y.n, ...(y.w ? { w: y.w } : {}) }; }
   if (y.k == null) return null; const x = fp().parse((y.a ? y.a.replace(/\(.*\)/, "") + " de " : "") + y.n)[0]; return x && !x.u ? { ...x, t: y.n } : null;
@@ -587,7 +592,7 @@ function foodCards(k) {
   return `<section class="card"><h2>O que você comeu?</h2><div class="tabs">${MEALS.map((m, i) => `<button type="button" data-a="fMeal" data-x="${i}" aria-pressed="${i === ui.meal}">${m}</button>`).join("")}</div>
     <div><textarea id="ftx" data-ft="1" style="min-height:84px" aria-label="O que você comeu" placeholder="Escreva do seu jeito: 1 onigiri, missoshiru e salada">${esc(ui.ftx)}</textarea><div id="fsug" class="fchips">${fSugs()}</div></div>${btn("fGo", "Adicionar", "main full")}
     ${fr.length ? `<div><p class="muted">Repetir com um toque</p><div class="fchips">${fr.map(t => `<button type="button" data-a="fRep" data-x="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>` : ""}</section>
-  <section class="card" id="fday"><h2>Refeições do dia</h2>${ms.length ? `<div>${MEALS.map((n, j) => { const a = ms.map((m, i) => [m, i]).filter(([m]) => m.m === j); return a.length ? `<h3 style="margin:10px 0 2px">${n}</h3><ul class="items">${a.map(([m, i]) => m.its.map((y, z) => `<li><button type="button" class="fline" data-a="fEd" data-x="${i}|${z}" aria-label="Ajustar ${esc(y.n)}"><span class="grow">${esc(y.n)} ${y.a && (c.show || !y.d) ? `<span class="muted">${esc(y.a)}</span>` : ""}</span>${c.show ? y.k == null ? `<span class="link">Estimar</span>` : `<span>${frg(y.k, y.e || 0)}</span>` : ""}${ic("chevron-right")}</button></li>`).join("")).join("")}</ul>` : ""; }).join("")}</div>` : `<p class="muted">Nada anotado neste dia.</p>`}
+  <section class="card" id="fday"><h2>Refeições do dia</h2>${ms.length ? `<div>${MEALS.map((n, j) => { const a = ms.map((m, i) => [m, i]).filter(([m]) => m.m === j); return a.length ? `<h3 style="margin:10px 0 2px">${n}</h3><ul class="items">${a.map(([m, i]) => m.its.map((y, z) => `<li><button type="button" class="fline" data-a="fEd" data-x="${i}|${z}" aria-label="Ajustar ${esc(y.n)}"><span class="grow">${esc(y.n)} ${y.a && (c.show || !y.d || y.p != null) ? `<span class="muted">${esc(fAmt(y))}</span>` : ""}</span>${c.show ? y.k == null ? `<span class="link">Estimar</span>` : `<span>${frg(y.k, y.d && y.f && !fName(y.f)?.c ? Math.max(y.e || 0, y.p == null ? .3 : .2) : y.e || 0)}</span>` : ""}${ic("chevron-right")}</button></li>`).join("")).join("")}</ul>` : ""; }).join("")}</div>` : `<p class="muted">Nada anotado neste dia.</p>`}
     ${day(k).kcal ? `<div class="row"><span class="grow">Total digitado antes: ${nf(day(k).kcal)} kcal</span><button type="button" class="ib" data-a="kzero" data-x="${k}" aria-label="Apagar total digitado">${ic("trash-2")}</button></div>` : ""}
     ${c.show && l.length ? `<p><b>Total: ${kText(l)}</b>${miss ? `<br><span class="muted">Fora o que ficou sem estimativa.</span>` : ""}${avg ? `<br><span class="muted">Média dos últimos dias: cerca de ${nf(frd(avg))} kcal</span>` : ""}</p>` : ""}
     <button type="button" class="sw" role="switch" aria-checked="${c.show}" data-a="fShow"><i></i>Mostrar calorias estimadas</button>
@@ -597,12 +602,16 @@ let fSug = null;
 function fSugs() { fSug = ui.ftx ? fp().suggest(ui.ftx) : null; const h = fSug?.hits || []; if (h.length === 1 && FoodP.nkey(ui.ftx).endsWith(FoodP.nkey(h[0].n))) return ""; return h.map((f, j) => `<button type="button" data-a="fSug" data-x="${j}">${esc(f.n)}</button>`).join(""); }
 function edSheet() { // ajustar uma comida: tudo aqui é opcional e já fica salvo
   const y = edY(); if (!y) return closeSheet(); const c = fcfg(), x = fBack(y), src = x && fsrc(x);
-  openSheet(`<div class="in">${sh(esc(y.n))}${x && !x.f.c ? `${c.show ? `<p><b>${src[1] ? "" : "cerca de "}${frg(fkc(x), src[1])} kcal</b><br><span class="muted">${src[0]}${FoodP.nkey(x.f.n) !== FoodP.nkey(y.n) ? `, como ${esc(x.f.n)}` : ""}</span></p>` : ""}
-    <div class="row"><div class="step"><button type="button" data-a="fQ" data-x="-1" aria-label="Diminuir">−</button><input id="fq" data-fq="1" inputmode="decimal" value="${fnf(x.q)}" aria-label="Quantidade"><button type="button" data-a="fQ" data-x="1" aria-label="Aumentar">+</button></div><select class="grow" id="fm" data-fm="1" aria-label="Medida">${x.f.m.map((m, j) => `<option value="${j}" ${j === x.m ? "selected" : ""}>${esc(m[0])}</option>`).join("")}<option value="-1" ${x.m < 0 ? "selected" : ""}>gramas ou ml</option></select></div>
-    ${c.show ? `<div class="row">${x.m < 0 ? "" : `<label class="pes">Pesa <input id="fw" data-fw="1" inputmode="decimal" value="${fnf(x.q * fgw(x))}"> g</label>`}<span class="grow"></span><button type="button" class="link" data-a="fPack">Tenho a embalagem</button></div>` : ""}`
-    : x ? `<p>${c.show ? `<b>${frg(fkc(x), src[1])} kcal</b><br><span class="muted">${src[0]}</span>` : `<span class="muted">Anotado do jeito que você escreveu.</span>`}</p>`
-    : c.show ? `<p>Está anotado. Se quiser uma estimativa, como foi?</p><div class="sizes">${SIZES.map((s, j) => `<button type="button" data-a="fSize" data-x="${j}">${s[0]}<small>${s[1]}</small></button>`).join("")}</div><button type="button" class="link" data-a="fKnow">Sei as calorias</button>` : `<p class="muted">Anotado do jeito que você escreveu.</p>`}
-    <div class="row wrap"><button type="button" class="link" data-a="fLike">${x ? "Trocar comida" : "Escolher uma parecida"}</button><span class="grow"></span><button type="button" class="link" data-a="fDel">Apagar</button></div>${btn("close", "Pronto", "main full")}</div>`);
+  const known = x && !x.f.c, e = x ? y.d && known ? Math.max(src[1], y.p == null ? .3 : .2) : src[1] : 0;
+  const step = known ? `<div class="row"><div class="step"><button type="button" data-a="fQ" data-x="-1" aria-label="Diminuir">−</button><input id="fq" data-fq="1" inputmode="decimal" value="${fnf(x.q)}" aria-label="Quantidade"><button type="button" data-a="fQ" data-x="1" aria-label="Aumentar">+</button></div><select class="grow" id="fm" data-fm="1" aria-label="Medida">${x.f.m.map((m, j) => `<option value="${j}" ${j === x.m ? "selected" : ""}>${esc(m[0])}</option>`).join("")}<option value="-1" ${x.m < 0 ? "selected" : ""}>gramas ou ml</option></select></div>` : "";
+  const more = known ? `<details data-k="mais" ${ui.more ? "open" : ""}><summary class="link">Mais opções</summary><div class="stack" style="gap:12px;margin-top:10px">${y.d ? step : ""}
+    ${c.show ? `${x.m < 0 ? "" : `<label class="pes">Pesa <input id="fw" data-fw="1" inputmode="decimal" value="${fnf(x.q * fgw(x))}"> g</label>`}<p class="muted">${src[0]}${FoodP.nkey(x.f.n) !== FoodP.nkey(y.n) ? `, como ${esc(x.f.n)}` : ""}</p><button type="button" class="link" style="justify-self:start" data-a="fPack">Usar as calorias da embalagem</button>` : ""}
+    <button type="button" class="link" style="justify-self:start" data-a="fLike">Trocar por outra comida</button></div></details>` : "";
+  openSheet(`<div class="in">${sh(esc(y.n))}${x && c.show ? `<p><b>${e ? "" : "cerca de "}${frg(fkc(x), e)} kcal</b></p>` : ""}
+    ${known ? y.d ? `<div class="sizes s3" role="group" aria-label="Quanto foi?">${["Pouco", "Normal", "Bastante"].map((s, j) => `<button type="button" data-a="fHow" data-x="${j}" aria-pressed="${y.p === j}">${s}</button>`).join("")}</div>` : step
+    : !x && c.show ? `<p>Quanto foi, mais ou menos?</p><div class="sizes">${SIZES.map((s, j) => `<button type="button" data-a="fSize" data-x="${j}">${s[0]}<small>${s[1]}</small></button>`).join("")}</div><details><summary class="link">Mais opções</summary><div class="stack" style="gap:12px;margin-top:10px"><button type="button" class="link" style="justify-self:start" data-a="fKnow">Sei as calorias</button><button type="button" class="link" style="justify-self:start" data-a="fLike">É parecida com outra comida</button></div></details>` : ""}
+    ${more}<div class="row"><button type="button" class="btn ghost" data-a="fDel">Apagar</button>${btn("close", "Pronto", "main grow")}</div></div>`);
+  sheet.querySelector("[data-k=mais]")?.addEventListener("toggle", ev => { ui.more = ev.target.open; });
 }
 function fLearn(k, like, sz) { // comida nova com resposta: lembra para a próxima vez
   const y = edY(); if (!y) return; const n = y.n.slice(0, 60), c = fcfg(), f = like ? { n, a: [], k: like.k, m: like.m, d: like.d || 1, s: like.s === 5 || !like.s ? 0 : 4 } : { n, a: [], k, m: [["porção", 100]], c: 1, ...(sz ? { sz: 1 } : {}) };
@@ -638,7 +647,7 @@ const V = {
     const k = ui.sel, p = ui.hab; let h = "";
     if (p === "food") {
       const w = [...mem.weights].sort((a, b) => a[0] < b[0] ? 1 : -1);
-      h = foodCards(k) + `<section class="card"><h2>Peso</h2><form data-f="weight" class="stack"><div class="row"><label class="f grow">Data<input id="wd" name="d" type="date" max="${today()}" value="${k}" required></label><label class="f grow">Peso (kg)<input id="wv" name="v" inputmode="decimal" autocomplete="off" placeholder="62,5" required></label></div><button class="btn main full">Registrar peso</button></form>
+      h = foodCards(k) + `<section class="card"><h2>Peso</h2><form data-f="weight" class="stack"><input type="hidden" name="d" value="${k}"><div class="row"><label class="f grow">${k === today() ? "Peso de hoje, em kg" : `Peso em ${+k.slice(8)}/${+k.slice(5, 7)}, em kg`}<input id="wv" name="v" inputmode="decimal" autocomplete="off" placeholder="62,5" required></label></div><button class="btn main full">Registrar peso</button></form>
       ${w.length ? `<svg class="chart" id="wchart" role="img" aria-label="Evolução do peso"></svg><p class="muted" id="wtip" style="text-align:center">${w.length > 1 ? "Toque no gráfico para ver cada registro" : "O gráfico ganha forma a partir do segundo registro"}</p><details><summary class="link">Ver registros (${w.length})</summary><ul class="items">${w.map(([d, x]) => `<li class="row"><span class="grow">${dt(d).toLocaleDateString("pt-BR")}</span><b>${nf(x.kg, 1)} kg</b><button type="button" class="ib" data-a="delW" data-x="${d}" aria-label="Apagar">${ic("trash-2")}</button></li>`).join("")}</ul></details>` : `<p class="muted">Registre o primeiro peso para começar o gráfico.</p>`}</section>`;
     } else if (p === "gym") {
       h = `<section class="card"><button type="button" class="big ${day(k).gym ? "on" : ""}" data-a="gym" data-x="${k}" aria-pressed="${!!day(k).gym}"><span class="ck">${ic("check")}</span>${day(k).gym ? "Exercício feito" : "Marcar exercício do dia"}</button>${stats([[streak("gym"), "dias seguidos"], [monthTotal("gym", today()), "treinos no mês"], [yearTotal("gym"), "treinos em " + curY()]])}</section>`;
@@ -745,8 +754,9 @@ function toast(msg, fn) { undo = fn || null; $("#toast").innerHTML = `<div><span
 
 /* folhas (janelas de baixo) */
 const sheet = $("#sheet");
-function openSheet(html) { sheet.innerHTML = html; if (!sheet.open) { sheet.showModal(); history.pushState({ s: 1 }, ""); } sheet.scrollTop = 0; }
-function closeSheet() { if (sheet.open) { sheet.close(); if (history.state?.s) history.back(); } }
+function openSheet(html) { sheet.innerHTML = html; if (!sheet.open) { sheet.tabIndex = -1; sheet.autofocus = true; sheet.showModal(); sheet.focus(); history.pushState({ s: 1 }, ""); } sheet.scrollTop = 0; }
+function barFix() { const m = $("meta[name=theme-color]"), c = m.content; m.content = "#FFFBF2"; requestAnimationFrame(() => requestAnimationFrame(() => { m.content = c; })); } // o iPhone deixava o topo escuro depois de fechar a folha
+function closeSheet() { if (sheet.open) { sheet.close(); barFix(); if (history.state?.s) history.back(); } }
 sheet.addEventListener("cancel", e => { e.preventDefault(); closeSheet(); });
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
 const sh = t => `<div class="row between"><h2 id="sheet-title">${t}</h2><button type="button" class="ib" data-a="close" data-x="" aria-label="Fechar">${ic("x")}</button></div>`;
@@ -777,7 +787,7 @@ function route(tab, o = {}) {
   const h = tab === "inicio" ? "#" : "#" + tab; if (location.hash.slice(1) !== h.slice(1)) history[location.hash.length > 1 ? "replaceState" : "pushState"](null, "", h === "#" ? location.pathname : h);
   render(true);
 }
-addEventListener("popstate", () => { if (sheet.open) { sheet.close(); return; } if (!uid) return; const t = location.hash.slice(1); if (TABS.some(x => x[0] === (t || "inicio")) && ui.tab !== (t || "inicio")) { ui.tab = t || "inicio"; ui.sel = today(); render(true); } });
+addEventListener("popstate", () => { if (sheet.open) { sheet.close(); barFix(); return; } if (!uid) return; const t = location.hash.slice(1); if (TABS.some(x => x[0] === (t || "inicio")) && ui.tab !== (t || "inicio")) { ui.tab = t || "inicio"; ui.sel = today(); render(true); } });
 
 const A = {
   tab: x => route(x), goHab: x => route("habitos", { hab: x }), hab: x => { ui.hab = x; if (x === "food") ui.meal = nowMeal(); render(true); }, dia: x => { ui.dia = x; render(true); }, met: x => { ui.met = x; render(true); },
@@ -830,7 +840,8 @@ const A = {
     toast(`Anotado no ${MEALS[ui.meal].toLowerCase()}`, () => { ui.ftx = v; act(() => saveDay(k, { meals: old.length ? old : null })); });
   },
   fSug(x) { const f = fSug?.hits[x]; if (!f) return; ui.ftx = ui.ftx.slice(0, fSug.at) + f.n.replace(/ \(.*\)/, ""); const t = $("#ftx"); t.value = ui.ftx; $("#fsug").innerHTML = ""; t.focus(); t.setSelectionRange(t.value.length, t.value.length); },
-  fEd(x) { const [i, z] = x.split("|").map(Number); ui.ed = { k: ui.sel, i, z }; const y = edY(); if (!y) return; if (y.k == null) { const p = fp().parse(y.n); if (p.length === 1 && !p[0].u) edPut(fItem({ ...p[0], t: p[0].t })); } edSheet(); },
+  fEd(x) { const [i, z] = x.split("|").map(Number); ui.ed = { k: ui.sel, i, z }; ui.more = false; const y = edY(); if (!y) return; if (y.k == null) { const p = fp().parse(y.n); if (p.length === 1 && !p[0].u) edPut(fItem({ ...p[0], t: p[0].t })); } edSheet(); },
+  fHow(p) { const x = fBack(edY()); if (!x) return; const f = x.f, y = { f, q: fnum((f.d || 1) * [.6, 1, 1.5][p]), m: 0, t: edY().n, d: 1, p: +p }; edPut(fItem(y)); },
   fQ(s) { const x = fBack(edY()); if (!x) return; const g = x.m < 0 ? 10 : (s < 0 ? x.q <= 1 : x.q < 1) ? .5 : 1; x.q = Math.max(x.m < 0 ? 5 : .5, fnum(x.q + s * g)); edPut(fItem(x)); },
   fSize: j => fLearn(SIZES[j][2], null, 1),
   fKnow: () => openSheet(form("fknow", "", "Sei as calorias", `<p style="overflow-wrap:anywhere">${esc(edY().n)}</p><label class="f">Calorias de uma porção<input id="s1" name="v" inputmode="numeric" required placeholder="250"></label>`)),
