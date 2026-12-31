@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meu Ano</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F9CBD8">
+<meta name="robots" content="noindex">
+<meta name="description" content="Rotina, hábitos e metas.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meu Ano">
+<style>
+@font-face{font-family:Nunito;src:url(lib/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:Fredoka;src:url(lib/fredoka.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{color-scheme:light;--bg:#FFFBF3;--card:#fff;--ink:#43303A;--soft:#79616D;--line:#F2E3E4;
+  --pink:#F9CBD8;--pink2:#FDE8EE;--yellow:#FBDF8B;--yellow2:#FFF3CC;--rose:#B53F68;--rose2:#8F2C50;--empty:#F5ECEA}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overscroll-behavior-y:contain}
+h1,h2,h3,p,ul,figure{margin:0;padding:0}ul{list-style:none}
+h1,h2,h3,.num{font-family:Fredoka,Nunito,sans-serif;font-weight:500;line-height:1.15}
+h2{font-size:21px}h3{font-size:18px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.boot{padding:40vh 24px 0;text-align:center;color:var(--soft)}
+.muted{color:var(--soft);font-size:14.5px}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1}.between{justify-content:space-between}
+.stack{display:grid;gap:12px}
+
+/* topo */
+header{background:var(--pink);padding:calc(18px + env(safe-area-inset-top)) max(18px,calc((100vw - 1000px)/2)) 20px;border-radius:0 0 28px 28px}
+header.home{padding-bottom:64px}
+header h1{font-size:28px}header.home h1{font-size:40px}
+header .date{font-weight:700;color:#6B3F52}
+.ib{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none}
+header .ib{background:#ffffff8c}
+.badge{position:relative}.badge i{position:absolute;right:9px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--rose);border:2px solid #fff}
+main{max-width:1000px;margin:0 auto;padding:18px 16px calc(112px + env(safe-area-inset-bottom));display:grid;gap:16px;align-items:start}
+main.home{margin-top:-46px;padding-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:14px}
+.card.y{background:var(--yellow2);border-color:#F5E3A8}.card.p{background:var(--pink2);border-color:#F8D3DE}
+
+/* navegação */
+nav.bar{position:fixed;z-index:5;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+nav.bar button{flex:1;max-width:120px;min-height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:700;color:var(--soft)}
+nav.bar span{display:grid;place-items:center;width:54px;height:30px;border-radius:15px}
+nav.bar [aria-current]{color:var(--rose2)}nav.bar [aria-current] span{background:var(--pink)}
+.tabs{display:flex;gap:6px;background:var(--pink2);padding:5px;border-radius:20px}
+.tabs button{flex:1 1 auto;min-height:46px;border-radius:16px;font-weight:700;font-size:14.5px;color:#6B4A58;padding:0 4px}
+.tabs [aria-pressed=true]{background:#fff;color:var(--rose2);box-shadow:0 1px 4px #8f2c5026}
+
+/* botões e campos */
+.btn{min-height:48px;padding:0 18px;border-radius:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pink2);color:var(--rose2)}
+.btn.main{background:var(--rose);color:#fff}.btn.yel{background:var(--yellow);color:#4F3B0A}.btn.ghost{background:none;border:1.5px solid var(--line)}
+.btn.full{width:100%}
+.link{color:var(--rose2);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+label.f{display:grid;gap:6px;font-weight:700;font-size:14.5px}
+input:not([type=file]),textarea,select{width:100%;min-height:48px;border:1.5px solid #EBD6DB;border-radius:14px;background:#fff;padding:10px 14px;font-size:16px;font-weight:500}
+textarea{min-height:110px;resize:vertical;line-height:1.55}
+input::placeholder,textarea::placeholder{color:#937F88}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+input[type=file]:focus-visible+*{outline:3px solid var(--rose)}
+
+/* checks */
+.ck{width:32px;height:32px;border-radius:50%;border:2px solid #DDB9C4;display:grid;place-items:center;color:transparent;flex:none;background:#fff}
+.ck .i{width:18px;height:18px;stroke-width:3.2}
+.on>.ck,.ck.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.item{width:100%;min-height:52px;display:flex;align-items:center;gap:12px;text-align:left;font-weight:600}
+.item.on .t{color:var(--soft);text-decoration:line-through;text-decoration-color:#D9A9B8}
+.items>li+li{border-top:1px solid var(--line)}
+.pil{border-top:1px solid var(--line)}.pil:first-child{border:0}
+.pil .top{display:flex;align-items:center;gap:12px;min-height:66px}
+.pil .open{flex:1;display:flex;align-items:center;gap:12px;text-align:left;min-height:60px}
+.pil b{display:block;font-weight:800;line-height:1.25}
+.pil .top .ck{width:44px;height:44px}.pil .top .ck .i{width:24px;height:24px}
+.ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--pink2);color:var(--rose2)}
+.ico.y{background:var(--yellow2);color:#6E520C}
+.pil .body{padding:0 0 14px 0}
+
+/* progresso */
+.barr{height:14px;border-radius:7px;background:var(--empty);overflow:hidden}
+.barr i{display:block;height:100%;border-radius:7px;background:var(--rose);transition:width .3s}
+.barr.y i{background:#F2C443}.barr.over i{background:repeating-linear-gradient(45deg,#B53F68 0 8px,#CF6F90 8px 16px)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px}
+.stats div{background:var(--pink2);border-radius:18px;padding:12px}
+.stats div:nth-child(even){background:var(--yellow2)}
+.stats .num{font-size:28px;display:block}.stats span:last-child{font-size:13.5px;line-height:1.25;display:block;color:#64505A}
+
+/* calendários */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal small{text-align:center;font-weight:700;color:var(--soft);font-size:13px}
+.cal button,.cal .fut{aspect-ratio:1;border-radius:12px;background:var(--empty);font-weight:700;font-size:14.5px;display:grid;place-items:center;position:relative;overflow:hidden}
+.cal .fut{background:none;border:1px dashed #EADADB;color:#927F87;font-weight:500}
+.cal .l1{background:var(--yellow2)}.cal .l2{background:var(--rose);color:#fff}
+.cal .sel{box-shadow:inset 0 0 0 3px var(--ink)}
+.cal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cal img+b{position:absolute;left:4px;top:3px;background:#ffffffe0;color:var(--ink);border-radius:7px;padding:0 5px;font-size:13px;line-height:1.4}
+.cal .has{background:var(--pink)}
+.year{display:grid;gap:2px}
+.year div{display:grid;grid-template-columns:30px repeat(31,minmax(0,1fr));gap:2px;align-items:center}
+.year b{font-size:13px;line-height:1;font-weight:700;color:var(--soft)}
+.year i{aspect-ratio:1;border-radius:28%;background:var(--empty);max-height:22px;width:100%}
+.year .f{background:none;box-shadow:inset 0 0 0 1px #EFE1E0}
+.year .c1{background:#FFEDB0}.year .c2{background:#FBD36A}.year .c3{background:#F19DB4}.year .c4{background:#B53F68}
+.year .n{box-shadow:0 0 0 2px var(--ink)}
+.key{display:flex;gap:5px;align-items:center;font-size:13px;color:var(--soft)}.key i{width:14px;height:14px;border-radius:4px}
+
+.big{width:100%;min-height:170px;border-radius:26px;background:var(--yellow);display:grid;place-items:center;align-content:center;gap:8px;font:500 22px/1.2 Fredoka,Nunito,sans-serif;color:#4F3B0A}
+.big .ck{width:72px;height:72px;border:3px solid #fff;background:#ffffff8c}.big .ck .i{width:40px;height:40px}
+.big.on{background:var(--rose);color:#fff}.big.on .ck{background:#fff;color:var(--rose)}
+.photo{width:100%;border-radius:18px;display:block;max-height:440px;object-fit:cover}
+.drop{min-height:130px;border-radius:18px;border:2px dashed #E9B9C6;background:var(--pink2);display:grid;place-items:center;align-content:center;gap:6px;font-weight:700;color:var(--rose2);cursor:pointer}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gal button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.gal img,.gal .noimg{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--yellow2);display:block}
+.gal span{padding:10px 12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}
+.q{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.q button{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px 8px;display:grid;gap:6px;min-height:84px;text-align:left}
+.q [aria-pressed=true]{border-color:var(--rose);background:var(--pink2)}.q .num{font-size:20px}
+.months{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.months button{flex:none;min-width:54px;min-height:46px;border-radius:15px;background:#fff;border:1px solid var(--line);font-weight:700}
+.months [aria-pressed=true]{background:var(--rose);color:#fff;border-color:var(--rose)}
+svg.chart{width:100%;height:210px;display:block;touch-action:pan-y}
+.won{background:var(--yellow);border-color:#EFCB5C}
+
+/* folha e avisos */
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:26px 26px 0 0;max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#43303a80}
+dialog form,dialog .in{padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:grid;gap:16px}
+@media(min-width:700px){dialog{margin:auto;border-radius:26px}}
+#toast{position:fixed;z-index:20;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));display:grid;justify-items:center;pointer-events:none}
+#toast div{background:var(--ink);color:#fff;border-radius:16px;padding:6px 8px 6px 16px;min-height:48px;display:flex;align-items:center;gap:12px;pointer-events:auto;font-weight:600;max-width:480px}
+#toast button{color:var(--yellow);font-weight:800;min-height:44px;padding:0 10px}
+#toast div>span:only-child{padding-right:8px}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.login{min-height:100dvh;background:var(--pink);display:grid;place-items:center;padding:24px 18px}
+.login form{width:min(100%,400px);background:#fff;border-radius:28px;padding:26px 22px;display:grid;gap:16px}
+.login h1{font-size:40px}.err{color:#9A1F45;font-weight:700}
+@media(min-width:860px){main{grid-template-columns:1fr 1fr}main>.wide{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bd{position:absolute;inset:0;pointer-events:none}
+.stats:has(>div:nth-child(4)){grid-template-columns:1fr 1fr}
+.stats:has(>div:nth-child(4)) div:nth-child(4n+1){background:var(--pink2)}.stats:has(>div:nth-child(4)) div:nth-child(4n+2),.stats:has(>div:nth-child(4)) div:nth-child(4n+3){background:var(--yellow2)}.stats:has(>div:nth-child(4)) div:nth-child(4n){background:var(--pink2)}
+.gal span{padding:0;margin:10px 12px 12px}
+.row>.btn:not(.grow){flex:none}
+.pair{display:grid;gap:10px}@media(min-width:600px){.pair{grid-template-columns:1fr 1fr}}
+
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true"><defs><symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+<symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M13 5h8" /><path d="M13 12h8" /><path d="M13 19h8" /><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /></symbol>
+<symbol id="i-book-heart" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /><path d="M8.62 9.8A2.25 2.25 0 1 1 12 6.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a.998.998 0 0 1-1.507 0z" /></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" /><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5" /><rect x="3" y="7" width="18" height="4" rx="1" /></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></symbol>
+<symbol id="i-salad" viewBox="0 0 24 24"><path d="M19.496 12a2.5 2.5 0 0 0 .399-2.214A2 2 0 0 0 20.32 6.5 2 2 0 0 0 19 3a2 2 0 0 0-1.5.68 2 2 0 0 0-3.287.424 2.5 2.5 0 0 0-3.189 2.06A3 3 0 0 0 12 12l4-4" /><path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z" /><path d="M7 21h10" /><path d="M9.85 6.907A3.5 3.5 0 0 0 5.05 12" /></symbol>
+<symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" /></symbol>
+<symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" /></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol>
+<symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" /></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
+<symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+<symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol></defs></svg>
+<div id="app"><p class="boot">Abrindo o seu ano…</p></div>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="lib/supabase.js"></script>
+<script>
+"use strict";
+/* ===== Configuração (chave pública: pode ficar no código; quem protege os dados são as regras do banco) ===== */
+const SUPA_URL = "https://wbcozfdmqxhbpxotnsyn.supabase.co";
+const SUPA_KEY = "sb_publishable_ieO3_qlgSV9PWLMwOhwRRQ_u8K0s_Uz";
+const FIRST = 2027, KCAL_LIMIT = 1300, KCAL_MIN = 800, LIMIT_MIN = 1200;
+
+/* ===== Utilidades ===== */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const pad = n => String(n).padStart(2, "0");
+const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dt = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const add = (k, n) => { const d = dt(k); d.setDate(d.getDate() + n); return key(d); };
+const today = () => key(new Date());
+const curY = () => Math.max(FIRST, new Date().getFullYear()); // o ano vira sozinho
+const daysBetween = (a, b) => Math.round((dt(b) - dt(a)) / 864e5);
+const nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const nf = (n, d = 0) => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (a, b) => b ? Math.min(100, Math.round(a / b * 100)) : 0;
+const pl = (n, a, b) => `${nf(n)} ${n === 1 ? a : b}`;
+const MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const M3 = MES.map(m => m[0].toUpperCase() + m.slice(1, 3));
+const long = k => dt(k).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+const short = k => dt(k).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v;
+const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+
+/* ===== Armazenamento: grava no celular na hora e envia para a nuvem em seguida ===== */
+const KINDS = ["days", "weights", "tasks", "rewards", "goals", "reviews", "entries", "photos", "config"];
+const mem = Object.fromEntries(KINDS.map(k => [k, new Map()])); // fotos: só no aparelho/IDB, carregadas sob demanda
+let idb = null, uid = null, sb = null, syncing = false, again = false, syncTimer = 0;
+let pending = new Set(), syncErr = "", session = null;
+
+const openDB = name => new Promise((ok, no) => {
+  const r = indexedDB.open(name, 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore("docs", { keyPath: "k" }); r.result.createObjectStore("meta"); };
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const store = (n, mode) => idb.transaction(n, mode).objectStore(n);
+const meta = k => req(store("meta").get(k));
+const setMeta = (k, v) => req(store("meta", "readwrite").put(v, k));
+
+async function openLocal(id) {
+  uid = id; idb = await openDB("meuano-" + id);
+  for (const k of KINDS) mem[k].clear(); pending = new Set();
+  await new Promise((ok, no) => {
+    const c = store("docs").openCursor();
+    c.onsuccess = () => {
+      const cur = c.result; if (!cur) return ok();
+      const r = cur.value;
+      if (r.dirty) pending.add(r.k);
+      if (!r.deleted) mem[r.kind].set(r.id, r.kind === "photos" ? true : r.data);
+      cur.continue();
+    };
+    c.onerror = () => no(c.error);
+  });
+  navigator.storage?.persist?.().catch(() => { });
+}
+async function put(kind, id, data) { // data null = apagar
+  const k = kind + "/" + id;
+  if (data) mem[kind].set(id, kind === "photos" ? true : data); else mem[kind].delete(id);
+  pending.add(k);
+  try { await req(store("docs", "readwrite").put({ k, kind, id, data: data || null, deleted: !data, dirty: nid() })); }
+  catch (e) { toast("Não consegui salvar no celular. Veja se há espaço livre."); throw e; }
+  scheduleSync(1200);
+}
+const getPhoto = async id => { const r = await req(store("docs").get("photos/" + id)); return r && !r.deleted ? r.data.src : null; };
+const okPhoto = s => typeof s === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+
+function scheduleSync(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(sync, ms); }
+async function sync() {
+  if (!uid || !idb) return;
+  if (syncing) { again = true; return; }
+  syncing = true;
+  const me = uid;
+  try {
+    const { data } = await sb.auth.getSession(); session = data.session;
+    if (!session || session.user.id !== me) throw { auth: !session && navigator.onLine };
+    // 1. envia
+    const list = [...pending];
+    for (let i = 0; i < list.length;) {
+      const n = list[i].startsWith("photos/") ? 3 : 40, part = list.slice(i, i + n); i += n;
+      const rows = (await Promise.all(part.map(k => req(store("docs").get(k))))).filter(r => r?.dirty);
+      if (!rows.length) continue;
+      const { error } = await sb.from("docs").upsert(rows.map(r => ({ user_id: me, kind: r.kind, id: r.id, data: r.data, deleted: r.deleted })), { onConflict: "user_id,kind,id" });
+      if (error) throw error;
+      if (uid !== me) return;
+      for (const r of rows) {
+        const os = store("docs", "readwrite"), cur = await req(os.get(r.k));
+        if (cur && cur.dirty === r.dirty) { cur.dirty = ""; await req(os.put(cur)); pending.delete(r.k); }
+      }
+    }
+    // 2. recebe
+    let changed = await pull(false); if (uid !== me) return;
+    changed = await pull(true) || changed;
+    syncErr = ""; await setMeta("last", Date.now());
+    if (changed) laterRender();
+  } catch (e) {
+    syncErr = e?.auth ? "auth" : navigator.onLine === false ? "offline" : "erro";
+  } finally { syncing = false; badge(); if (again || (pending.size && !syncErr)) { again = false; scheduleSync(1500); } }
+}
+async function pull(photos) {
+  const ck = photos ? "curP" : "cur", lim = photos ? 15 : 400, me = uid;
+  let cur = await meta(ck) || "2000-01-01T00:00:00Z", changed = false;
+  cur = new Date(Date.parse(cur) - 1e4).toISOString();
+  for (; ;) {
+    let q = sb.from("docs").select("kind,id,data,deleted,updated_at").gt("updated_at", cur);
+    q = photos ? q.eq("kind", "photos") : q.neq("kind", "photos");
+    const { data, error } = await q.order("updated_at").limit(lim);
+    if (error) throw error;
+    if (uid !== me) return false;
+    for (const r of data) {
+      if (!mem[r.kind]) continue;
+      const k = r.kind + "/" + r.id, os = store("docs", "readwrite"), loc = await req(os.get(k));
+      if (loc?.dirty) continue; // o que ainda não subiu daqui tem prioridade
+      if (loc && loc.deleted === r.deleted && same(loc.data, r.data)) continue;
+      await req(os.put({ k, kind: r.kind, id: r.id, data: r.data, deleted: r.deleted, dirty: "" }));
+      if (r.deleted) mem[r.kind].delete(r.id); else mem[r.kind].set(r.id, photos ? true : r.data);
+      urls.delete(r.id); changed = true;
+    }
+    if (data.length) { cur = data.at(-1).updated_at; await setMeta(ck, cur); }
+    if (data.length < lim) return changed;
+  }
+}
+
+/* ===== Regras ===== */
+const PIL = {
+  food: { n: "Alimentação", i: "salad", unit: "na alimentação" }, gym: { n: "Academia", i: "dumbbell", y: 1, unit: "de academia" },
+  english: { n: "Inglês", i: "headphones", unit: "de inglês" }, skin: { n: "Skin care", i: "sparkles", y: 1, unit: "de skin care" },
+  diary: { n: "Diário", i: "book-heart", unit: "de diário" }, all: { n: "Os 4 pilares no mesmo dia", i: "target", unit: "com os 4 pilares" }
+};
+const P4 = ["food", "gym", "english", "skin"];
+const SKIN = { am: [["am1", "Lavar o rosto"], ["am2", "Passar hidratante"], ["am3", "Passar protetor solar"]], pm: [["pm1", "Lavar o rosto"], ["pm2", "Passar hidratante"]] };
+const ST = [...SKIN.am, ...SKIN.pm].map(s => s[0]);
+const day = k => mem.days.get(k) || {};
+const conf = () => mem.config.get("main") || {};
+const limit = k => day(k).lim || conf().lim || KCAL_LIMIT;
+const skinN = k => ST.filter(s => day(k).skin?.[s]).length;
+const engN = k => Object.values(day(k).en || {}).filter(Boolean).length;
+function done(p, k) {
+  const d = day(k);
+  if (p === "food") return d.kcal > 0 ? d.kcal >= KCAL_MIN && d.kcal <= limit(k) : !!d.food;
+  if (p === "gym") return !!d.gym;
+  if (p === "english") return engN(k) > 0;
+  if (p === "skin") return skinN(k) === 5;
+  if (p === "diary") { const e = mem.entries.get(k); return !!e && !!(e.text?.trim() || e.photo); }
+  return P4.every(x => done(x, k));
+}
+const part = (p, k) => p === "food" ? day(k).kcal > 0 : p === "skin" ? skinN(k) > 0 : false;
+const count4 = k => P4.filter(p => done(p, k)).length;
+function streak(p) { let k = today(), n = 0; if (!done(p, k)) k = add(k, -1); while (done(p, k) && n < 2000) { n++; k = add(k, -1); } return n; }
+function total(p, from, to) { let n = 0; for (let k = from; k <= to; k = add(k, 1)) if (done(p, k)) n++; return n; }
+const monthTotal = (p, k) => total(p, k.slice(0, 8) + "01", k.slice(0, 8) + "31" < today() ? key(new Date(+k.slice(0, 4), +k.slice(5, 7), 0)) : today());
+const yearTotal = (p, y = curY()) => total(p, `${y}-01-01`, today() < `${y}-12-31` ? today() : `${y}-12-31`);
+function yearInfo() {
+  const Y = curY(), a = `${Y}-01-01`, z = `${Y}-12-31`, t = today(), len = daysBetween(a, z) + 1;
+  const gone = t < a ? 0 : t > z ? len : daysBetween(a, t); // dias já completos
+  let ok = 0; for (let k = a; k <= (t < z ? t : z); k = add(k, 1)) ok += count4(k);
+  const den = gone * 4 + (t >= a && t <= z ? count4(t) : 0); // hoje não derruba a taxa
+  return { gone, p: gone / len * 100, rate: den ? Math.round(ok / den * 100) : null, wait: t < a ? daysBetween(t, a) : 0 };
+}
+function reward(r) { // seq: melhor sequência desde o início; tot: soma de dias
+  let best = 0, run = 0, n = 0; const t = today();
+  for (let k = r.from; k <= t; k = add(k, 1)) { if (done(r.p, k)) { run++; n++; best = Math.max(best, run); } else if (k !== t) run = 0; }
+  const won = !!r.claimed || (r.mode === "tot" ? n : best) >= r.days;
+  return { won, now: won ? r.days : Math.min(r.days, r.mode === "tot" ? n : run) };
+}
+const wonSet = () => new Set([...mem.rewards].filter(([, r]) => reward(r).won).map(([i]) => i));
+const weekOf = k => { const s = add(k, -dt(k).getDay()); return Array.from({ length: 7 }, (_, i) => add(s, i)); };
+const taskDay = (id, t, k) => (t.freq === "week" ? weekOf(k) : [k]).find(d => day(d).en?.[id]);
+const sorted = m => [...m].sort((a, b) => (a[1].at || 0) - (b[1].at || 0) || (a[0] < b[0] ? -1 : 1));
+const goalPct = g => g.ms?.length ? pct(g.ms.filter(m => m.done).length, g.ms.length) : g.done ? 100 : 0;
+const PERIODS = [["ano", "Ano todo"], ...[1, 2, 3, 4].map(q => ["t" + q, `${q}º trimestre`]), ...MES.map((m, i) => ["m" + (i + 1), cap(m)])];
+const quarter = p => p[0] === "t" ? +p[1] : p[0] === "m" ? Math.ceil(+p.slice(1) / 3) : 0;
+const saveDay = (k, patch) => { const d = { ...day(k), ...patch }; for (const x in d) if (d[x] == null || d[x] === false) delete d[x]; return put("days", k, d); };
+
+/* ===== Estado da tela ===== */
+const ui = { tab: "inicio", hab: "food", dia: "escrever", met: "metas", sel: today(), view: "mes", vm: today().slice(0, 7), month: today().slice(0, 7), rev: new Date().getFullYear() >= FIRST ? new Date().getMonth() + 1 : 1, y: curY(), vy: curY(), q: 0, open: "", now: today() };
+const TABS = [["inicio", "Início", "house"], ["habitos", "Hábitos", "list-checks"], ["diario", "Diário", "book-heart"], ["metas", "Metas", "target"], ["premios", "Prêmios", "gift"]];
+const urls = new Map();
+
+/* ===== Peças ===== */
+const btn = (a, label, cls = "", x = "", i = "") => `<button type="button" class="btn ${cls}" data-a="${a}" data-x="${esc(x)}">${i ? ic(i) : ""}${label}</button>`;
+const bar = (v, cls = "", label = "") => `<div class="barr ${cls}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v)}" aria-label="${esc(label)}"><i style="width:${Math.min(100, v)}%"></i></div>`;
+const item = (on, a, x, text, extra = "") => `<button type="button" class="item ${on ? "on" : ""}" aria-pressed="${!!on}" data-a="${a}" data-x="${esc(x)}"><span class="ck">${ic("check")}</span><span class="grow"><span class="t">${esc(text)}</span>${extra}</span></button>`;
+const tabs = (a, list, cur) => `<div class="tabs wide">${list.map(([k, n]) => `<button type="button" data-a="${a}" data-x="${k}" aria-pressed="${k === cur}">${n}</button>`).join("")}</div>`;
+const stats = l => `<div class="stats">${l.map(([n, t]) => `<div><span class="num">${n}</span><span>${t}</span></div>`).join("")}</div>`;
+function dayNav() {
+  const t = today();
+  return `<div class="wide"><div class="row between"><button type="button" class="ib" data-a="day" data-x="-1" aria-label="Dia anterior">${ic("chevron-left")}</button>
+  <div style="text-align:center"><b>${ui.sel === t ? "Hoje" : ui.sel === add(t, -1) ? "Ontem" : cap(dt(ui.sel).toLocaleDateString("pt-BR", { weekday: "long" }))}</b><div class="muted">${dt(ui.sel).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}</div></div>
+  <button type="button" class="ib" data-a="day" data-x="1" aria-label="Próximo dia" ${ui.sel >= t ? "disabled" : ""}>${ic("chevron-right")}</button></div>
+  ${ui.sel !== t ? `<div style="text-align:center"><button type="button" class="link" data-a="hoje">Voltar para hoje</button></div>` : ""}</div>`;
+}
+function yearNav(a, y, max) {
+  return `<div class="row between wide"><button type="button" class="ib" data-a="${a}" data-x="-1" aria-label="Ano anterior" ${y <= FIRST ? "disabled" : ""}>${ic("chevron-left")}</button><h3>${y}</h3><button type="button" class="ib" data-a="${a}" data-x="1" aria-label="Próximo ano" ${y >= max ? "disabled" : ""}>${ic("chevron-right")}</button></div>`;
+}
+function yearGrid(level, label, y = curY()) {
+  const t = today(); let h = "";
+  for (let m = 1; m <= 12; m++) {
+    h += `<div><b>${M3[m - 1]}</b>`; const n = new Date(y, m, 0).getDate();
+    for (let d = 1; d <= n; d++) { const k = `${y}-${pad(m)}-${pad(d)}`; h += `<i class="${k > t ? "f" : "c" + level(k)}${k === t ? " n" : ""}"></i>`; }
+    h += "</div>";
+  }
+  return `<div class="year" role="img" aria-label="${esc(label)}">${h}</div>`;
+}
+function monthNav(a, m) {
+  const [y, mo] = m.split("-").map(Number);
+  return `<div class="row between"><button type="button" class="ib" data-a="${a}" data-x="-1" aria-label="Mês anterior">${ic("chevron-left")}</button><h3>${cap(MES[mo - 1])} ${y}</h3><button type="button" class="ib" data-a="${a}" data-x="1" aria-label="Próximo mês" ${m >= today().slice(0, 7) ? "disabled" : ""}>${ic("chevron-right")}</button></div>`;
+}
+function monthCells(m, cell) {
+  const [y, mo] = m.split("-").map(Number), n = new Date(y, mo, 0).getDate(), t = today();
+  let h = "DSTQQSS".split("").map(d => `<small>${d}</small>`).join("") + "<span></span>".repeat(new Date(y, mo - 1, 1).getDay());
+  for (let d = 1; d <= n; d++) { const k = `${m}-${pad(d)}`; h += k > t ? `<span class="fut">${d}</span>` : cell(k, d); }
+  return `<div class="cal">${h}</div>`;
+}
+function calendar(p) {
+  const yr = ui.view === "ano";
+  return `<section class="card"><div class="row between"><h2>Consistência</h2><div class="tabs" style="width:150px">${[["mes", "Mês"], ["ano", "Ano"]].map(([k, n]) => `<button type="button" data-a="view" data-x="${k}" aria-pressed="${ui.view === k}">${n}</button>`).join("")}</div></div>
+  ${yr ? yearNav("vy", ui.vy, curY()) + yearGrid(k => done(p, k) ? 4 : part(p, k) ? 1 : 0, `${yearTotal(p, ui.vy)} dias cumpridos em ${ui.vy}`, ui.vy) + `<p class="muted">${pl(yearTotal(p, ui.vy), "dia cumprido", "dias cumpridos")} em ${ui.vy}</p>`
+      : monthNav("vm", ui.vm) + monthCells(ui.vm, (k, d) => { const ok = done(p, k), pa = part(p, k); return `<button type="button" data-a="sel" data-x="${k}" class="${ok ? "l2" : pa ? "l1" : ""} ${k === ui.sel ? "sel" : ""}" aria-label="${d}: ${ok ? "cumprido" : pa ? "em parte" : "sem registro"}">${d}</button>`; }) + `<p class="muted">Esqueceu de marcar? Toque no dia e registre.</p>`}</section>`;
+}
+function kcalForm(k, id) {
+  const v = day(k).kcal || 0, l = limit(k), left = l - v;
+  const msg = !v ? "Nenhuma caloria registrada." : left < 0 ? `<b>Acima da meta</b> em ${nf(-left)} kcal.` : v < KCAL_MIN ? `Restam ${nf(left)} kcal. O dia conta na sequência a partir de ${KCAL_MIN} kcal registradas.` : `<b>Dentro da meta.</b> Restam ${nf(left)} kcal.`;
+  return `<div class="stack"><div class="row between" style="align-items:baseline"><span><span class="num" style="font-size:34px">${nf(v)}</span> <span class="muted">de ${nf(l)} kcal</span></span>${v ? `<button type="button" class="link" data-a="kzero" data-x="${k}">Zerar</button>` : ""}</div>
+  ${bar(v / l * 100, left < 0 ? "over" : "", "Calorias do dia")}<p class="muted">${msg}</p>
+  <form data-f="kcal" data-x="${k}" class="row"><input id="${id}" name="v" inputmode="numeric" autocomplete="off" placeholder="Calorias" aria-label="Calorias"><button class="btn main" name="m" value="add">Somar</button><button class="btn" name="m" value="set">Total</button></form>
+  <p class="muted">“Somar” junta uma refeição ao dia. “Total” troca o valor do dia inteiro.</p></div>`;
+}
+function taskList(k, freq) {
+  const l = sorted(mem.tasks).filter(([, t]) => t.freq === freq);
+  return l.length ? `<ul class="items">${l.map(([id, t]) => { const on = taskDay(id, t, k); return `<li class="row">${item(on, "task", id + "|" + k, t.text, on && on !== k ? `<div class="muted">feito em ${short(on)}</div>` : "")}<button type="button" class="ib" data-a="editTask" data-x="${id}" aria-label="Editar ${esc(t.text)}">${ic("pencil")}</button></li>`; }).join("")}</ul>` : "";
+}
+const skinList = (k, w) => `<ul class="items">${SKIN[w].map(([s, n]) => `<li>${item(day(k).skin?.[s], "skin", s + "|" + k, n)}</li>`).join("")}</ul>`;
+
+/* ===== Telas ===== */
+const V = {
+  inicio() {
+    const t = today(), n = count4(t), y = yearInfo();
+    const sub = { food: day(t).kcal ? `${nf(day(t).kcal)} de ${nf(limit(t))} kcal` : done("food", t) ? "Dentro da dieta" : "Marque ou registre as calorias", gym: done("gym", t) ? "Treino feito" : "Já treinou hoje?", english: engN(t) ? pl(engN(t), "entrega concluída", "entregas concluídas") : "Escuta ou conversação", skin: `${skinN(t)} de 5 passos` };
+    const body = { food: () => kcalForm(t, "kh"), gym: () => btn("goHab", "Ver calendário", "full", "gym"), english: () => (taskList(t, "day") + taskList(t, "week") || `<p class="muted">Você ainda não tem entregas.</p>`) + btn("newTask", "Nova entrega", "full", "day", "plus"), skin: () => `<h3>Manhã</h3>${skinList(t, "am")}<h3 style="margin-top:12px">Noite</h3>${skinList(t, "pm")}` };
+    const rw = sorted(mem.rewards).map(([id, r]) => [id, r, reward(r)]), next = rw.filter(x => !x[2].won).sort((a, b) => b[2].now / b[1].days - a[2].now / a[1].days)[0], ready = rw.filter(x => x[2].won && !x[1].claimed);
+    const fresh = !conf().welcomed && !mem.tasks.size && !mem.goals.size && !mem.rewards.size;
+    return `<section class="card wide"><div class="row between"><h2>Hoje</h2><b>${n === 4 ? "Dia completo" : `${n} de 4`}</b></div>${bar(n * 25, "y", "Pilares de hoje")}
+      <div>${P4.map(p => `<div class="pil"><div class="top"><button type="button" class="open" data-a="open" data-x="${p}" aria-expanded="${ui.open === p}"><span class="ico ${PIL[p].y ? "y" : ""}">${ic(PIL[p].i)}</span><span class="grow"><b>${PIL[p].n}</b><span class="muted">${sub[p]}</span></span></button><button type="button" class="${done(p, t) ? "on" : ""}" data-a="quick" data-x="${p}" aria-pressed="${done(p, t)}" aria-label="Marcar ${PIL[p].n}"><span class="ck ${done(p, t) ? "on" : ""}">${ic("check")}</span></button></div>${ui.open === p ? `<div class="body stack">${body[p]()}</div>` : ""}</div>`).join("")}</div></section>
+    ${fresh ? `<section class="card y wide"><h2>Boas-vindas ao seu ano</h2><p>Quer começar com alguns exemplos de entregas, meta e prêmio? Dá para editar ou apagar tudo depois.</p><div class="pair">${btn("seed", "Colocar exemplos", "main")}${btn("noseed", "Começar vazio", "ghost")}</div></section>` : ""}
+    ${ready.map(([id, r]) => `<section class="card won wide"><div class="row"><span class="ico y">${ic("gift")}</span><div class="grow"><h3>Prêmio liberado: ${esc(r.name)}</h3></div></div>${btn("claim", "Já aproveitei", "main", id)}</section>`).join("")}
+    <section class="card"><h2>${y.wait ? `${curY()} começa em ${pl(y.wait, "dia", "dias")}` : `${nf(y.p, 1)}% de ${curY()} já passou`}</h2>${bar(y.p, "", "Quanto do ano passou")}
+      ${yearGrid(count4, "Pilares cumpridos em cada dia do ano")}<div class="key">0<i style="background:var(--empty)"></i><i style="background:#FFEDB0"></i><i style="background:#FBD36A"></i><i style="background:#F19DB4"></i><i style="background:#B53F68"></i>4 pilares no dia</div>
+      <p>${y.rate == null ? "Sua taxa de consistência aparece aqui quando o ano começar." : `<b class="num" style="font-size:26px">${y.rate}%</b> de consistência no ano`}</p></section>
+    <div class="stack" style="gap:16px"><section class="card"><h2>Sequências</h2>${stats(P4.map(p => [streak(p), PIL[p].n]))}<p class="muted">Dias seguidos. Hoje só entra na conta depois de marcado.</p></section>
+    ${next ? `<section class="card"><h2>Próximo prêmio</h2><p><b>${esc(next[1].name)}</b></p>${bar(next[2].now / next[1].days * 100, "y", "Progresso do prêmio")}<p class="muted">${next[2].now} de ${pl(next[1].days, "dia", "dias")} ${PIL[next[1].p].unit}</p></section>` : ""}</div>`;
+  },
+  habitos() {
+    const k = ui.sel, p = ui.hab; let h = "";
+    if (p === "food") {
+      const w = [...mem.weights].sort((a, b) => a[0] < b[0] ? 1 : -1);
+      h = `<section class="card"><h2>Calorias</h2>${kcalForm(k, "kf")}${!day(k).kcal ? item(day(k).food, "food", k, "Fiquei dentro da dieta (sem contar)") : ""}<button type="button" class="link" data-a="limit">Limite diário: ${nf(conf().lim || KCAL_LIMIT)} kcal</button></section>
+      <section class="card"><h2>Peso</h2><form data-f="weight" class="stack"><div class="row"><label class="f grow">Data<input id="wd" name="d" type="date" max="${today()}" value="${k}" required></label><label class="f grow">Peso (kg)<input id="wv" name="v" inputmode="decimal" autocomplete="off" placeholder="62,5" required></label></div><button class="btn main full">Registrar peso</button></form>
+      ${w.length ? `<svg class="chart" id="wchart" role="img" aria-label="Evolução do peso"></svg><p class="muted" id="wtip" style="text-align:center">${w.length > 1 ? "Toque no gráfico para ver cada registro" : "O gráfico ganha forma a partir do segundo registro"}</p><details><summary class="link">Ver registros (${w.length})</summary><ul class="items">${w.map(([d, x]) => `<li class="row"><span class="grow">${dt(d).toLocaleDateString("pt-BR")}</span><b>${nf(x.kg, 1)} kg</b><button type="button" class="ib" data-a="delW" data-x="${d}" aria-label="Apagar">${ic("trash-2")}</button></li>`).join("")}</ul></details>` : `<p class="muted">Registre o primeiro peso para começar o gráfico.</p>`}</section>`;
+    } else if (p === "gym") {
+      h = `<section class="card"><button type="button" class="big ${day(k).gym ? "on" : ""}" data-a="gym" data-x="${k}" aria-pressed="${!!day(k).gym}"><span class="ck">${ic("check")}</span>${day(k).gym ? "Exercício feito" : "Marcar exercício do dia"}</button>${stats([[streak("gym"), "dias seguidos"], [monthTotal("gym", today()), "treinos no mês"], [yearTotal("gym"), "treinos em " + curY()]])}</section>`;
+    } else if (p === "english") {
+      const wk = weekOf(k), min = [...mem.days].filter(([d]) => d.slice(0, 7) === k.slice(0, 7)).reduce((s, [, d]) => s + (d.min || 0), 0);
+      h = `<section class="card"><div class="row between"><h2>Entregas do dia</h2>${btn("newTask", "Nova", "", "day", "plus")}</div>${taskList(k, "day") || `<p class="muted">Adicione algo como “1 episódio de podcast”.</p>`}
+      <div class="row between"><div><h2>Entregas da semana</h2><span class="muted">${short(wk[0])} a ${short(wk[6])}</span></div>${btn("newTask", "Nova", "", "week", "plus")}</div>${taskList(k, "week") || `<p class="muted">Adicione algo como “Prática de conversação”.</p>`}<p class="muted">Uma entrega concluída já conta o dia na sequência.</p></section>
+      <section class="card"><h2>Minutos do dia</h2><form data-f="min" data-x="${k}" class="row"><input id="mi" name="v" inputmode="numeric" autocomplete="off" placeholder="Opcional" aria-label="Minutos dedicados" value="${day(k).min || ""}"><button class="btn">Salvar</button></form>${stats([[streak("english"), "dias seguidos"], [yearTotal("english"), "dias em " + curY()], [nf(min), "minutos no mês"]])}</section>`;
+    } else {
+      const n = skinN(k);
+      h = `<section class="card"><div class="row between"><h2>Rotina</h2><b>${n === 5 ? "Completa" : `${n} de 5`}</b></div>${bar(n * 20, "y", "Passos de skin care")}
+      ${[["am", "Manhã", "sun"], ["pm", "Noite", "moon"]].map(([w, t, i]) => `<div><div class="row between"><h3 class="row">${ic(i)}${t}</h3><button type="button" class="link" data-a="skinAll" data-x="${w}|${k}">${SKIN[w].every(([s]) => day(k).skin?.[s]) ? "Desmarcar" : "Marcar tudo"}</button></div>${skinList(k, w)}</div>`).join("")}${stats([[streak("skin"), "dias seguidos"], [yearTotal("skin"), "dias completos em " + curY()]])}</section>`;
+    }
+    return tabs("hab", [["food", "Alimentação"], ["gym", "Academia"], ["english", "Inglês"], ["skin", "Skin care"]], p) + dayNav() + h + calendar(p);
+  },
+  diario() {
+    const head = tabs("dia", [["escrever", "Escrever"], ["memorias", "Memórias"]], ui.dia);
+    if (ui.dia === "escrever") {
+      const k = ui.sel, e = mem.entries.get(k) || {};
+      const PR = ["What made you smile today?", "What did you learn today?", "Describe your day in three sentences.", "Who did you talk to today, and about what?", "What are you looking forward to?", "What was the best thing you ate today?", "What would you do differently today?"];
+      return head + dayNav() + `<section class="card"><h2>Foto do dia</h2>${mem.photos.has(k) ? `<img class="photo" data-photo="${k}" alt="Foto de ${esc(long(k))}"><div class="row"><label class="grow"><input type="file" id="ph" accept="image/*"><span class="btn full">${ic("camera")}Trocar</span></label>${btn("delPhoto", "Remover", "ghost", k)}</div>` : `<label><input type="file" id="ph" accept="image/*"><span class="drop">${ic("camera")}Adicionar foto</span></label>`}</section>
+      <section class="card"><h2>My diary</h2><textarea id="tx" data-t="entry" data-x="${k}" lang="en" spellcheck="true" style="min-height:220px" placeholder="${PR[dt(k).getDay()]}" aria-label="Texto do diário em inglês">${esc(e.text)}</textarea><div class="row between muted"><span id="wc">${pl(words(e.text), "palavra", "palavras")}</span><span>Salva sozinho</span></div></section>`;
+    }
+    const l = [...new Set([...mem.entries.keys(), ...mem.photos.keys()])].filter(k => k.startsWith(ui.month) && done("diary", k)).sort().reverse();
+    return head + `<section class="card">${monthNav("dm", ui.month)}${monthCells(ui.month, (k, d) => { const ph = mem.photos.has(k), has = done("diary", k); return `<button type="button" data-a="entry" data-x="${k}" class="${has ? "has" : ""}" aria-label="${d}${has ? ", com registro" : ""}">${ph ? `<img data-photo="${k}" alt=""><b>${d}</b>` : d}</button>`; })}</section>
+      <section class="stack">${l.length ? `<div class="gal">${l.map(k => `<button type="button" data-a="entry" data-x="${k}">${mem.photos.has(k) ? `<img data-photo="${k}" alt="">` : ""}<span><b>${cap(long(k))}</b><br>${esc((mem.entries.get(k)?.text || "").slice(0, 220))}</span></button>`).join("")}</div>` : `<div class="card p"><p>Nenhum registro neste mês.</p></div>`}</section>`;
+  },
+  metas() {
+    const head = tabs("met", [["metas", "Metas"], ["revisao", "Revisão do mês"]], ui.met) + yearNav("y", ui.y, curY() + 1);
+    if (ui.met === "revisao") {
+      const m = `${ui.y}-${pad(ui.rev)}`, r = mem.reviews.get(m) || {}, last = `${m}-${pad(new Date(ui.y, ui.rev, 0).getDate())}`, to = last < today() ? last : today(), tot = p => m + "-01" > today() ? 0 : total(p, m + "-01", to);
+      return head + `<div class="months wide">${M3.map((n, i) => `<button type="button" data-a="rev" data-x="${i + 1}" aria-pressed="${ui.rev === i + 1}">${n}</button>`).join("")}</div>
+      <section class="card"><h2>${cap(MES[ui.rev - 1])}</h2>${stats(P4.map(p => [tot(p), PIL[p].n]))}<p class="muted">Dias cumpridos no mês.</p></section>
+      <section class="card">${[["win", "Conquistas", "O que deu certo?"], ["learn", "Aprendizados", "O que você descobriu sobre você?"], ["adj", "Ajustes de rota", "O que muda no próximo mês?"]].map(([f, t, p]) => `<label class="f">${t}<textarea id="rv-${f}" data-t="review" data-x="${m}|${f}" placeholder="${p}">${esc(r[f])}</textarea></label>`).join("")}<p class="muted">Salva sozinho.</p></section>`;
+    }
+    const gs = sorted(mem.goals).filter(([, g]) => (g.y || FIRST) === ui.y), shown = gs.filter(([, g]) => !ui.q || quarter(g.period) === ui.q);
+    return head + `<div class="q wide">${[1, 2, 3, 4].map(q => { const l = gs.filter(([, g]) => quarter(g.period) === q), v = l.length ? Math.round(l.reduce((s, [, g]) => s + goalPct(g), 0) / l.length) : 0; return `<button type="button" data-a="q" data-x="${q}" aria-pressed="${ui.q === q}"><span>${q}º tri</span><span class="num">${l.length ? v + "%" : "–"}</span>${bar(v, "", q + "º trimestre")}</button>`; }).join("")}</div>
+    <div class="wide">${btn("newGoal", "Nova meta", "main full", "", "plus")}</div>
+    ${PERIODS.map(([p, n]) => shown.filter(([, g]) => g.period === p).map(([id, g]) => { const v = goalPct(g); return `<section class="card ${v === 100 ? "y" : ""}"><div class="row" style="align-items:start"><div class="grow"><span class="muted">${n}</span><h3>${esc(g.title)}</h3></div><button type="button" class="ib" data-a="editGoal" data-x="${id}" aria-label="Editar meta">${ic("pencil")}</button></div>${g.ms?.length ? `<div class="row"><div class="grow">${bar(v, "", g.title)}</div><b>${v}%</b></div><ul class="items">${g.ms.map((m, i) => `<li>${item(m.done, "ms", id + "|" + i, m.t)}</li>`).join("")}</ul>` : item(g.done, "goalDone", id, g.done ? "Meta concluída" : "Marcar como concluída")}</section>`; }).join("")).join("") || `<div class="card p wide"><p>${ui.q ? "Nenhuma meta neste trimestre." : `Nenhuma meta em ${ui.y} ainda. Escreva a primeira e divida em passos.`}</p></div>`}`;
+  },
+  premios() {
+    const l = sorted(mem.rewards).map(([id, r]) => [id, r, reward(r)]).sort((a, b) => !!a[1].claimed - !!b[1].claimed || b[2].won - a[2].won);
+    return `<div class="wide">${btn("newReward", "Novo prêmio", "main full", "", "plus")}</div>${l.map(([id, r, s]) => `<section class="card ${s.won && !r.claimed ? "won" : ""}"><div class="row" style="align-items:start"><span class="ico ${s.won ? "y" : ""}">${ic("gift")}</span><div class="grow"><h3>${esc(r.name)}</h3><span class="muted" style="${s.won && !r.claimed ? "color:#5E470C" : ""}">${pl(r.days, "dia", "dias")} ${r.mode === "tot" ? "no total" : r.days > 1 ? "seguidos" : ""} ${PIL[r.p].unit}</span></div><button type="button" class="ib" data-a="editReward" data-x="${id}" aria-label="Editar prêmio">${ic("pencil")}</button></div>
+      ${r.claimed ? `<p class="muted">Aproveitado em ${dt(r.claimed).toLocaleDateString("pt-BR")}</p>${btn("again", "Repetir este prêmio", "", id)}` : s.won ? `<p><b>Desbloqueado. Você merece!</b></p>${btn("claim", "Já aproveitei", "main", id)}` : `${bar(s.now / r.days * 100, "y", r.name)}<p class="muted">${s.now} de ${r.days}. ${r.days - s.now === 1 ? "Falta 1 dia" : `Faltam ${r.days - s.now} dias`}.</p>`}</section>`).join("") || `<div class="card p wide"><p>Cadastre um prêmio para você, como uma ida ao cinema depois de 10 dias de inglês.</p></div>`}`;
+  }
+};
+const words = t => (t || "").trim().split(/\s+/).filter(Boolean).length;
+
+/* ===== Desenho ===== */
+let renderT = 0, dayWin = null;
+const typing = () => { const a = document.activeElement; return a && a.closest("main") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "file"; };
+function laterRender() { clearTimeout(renderT); renderT = setTimeout(() => typing() ? laterRender() : render(), typing() ? 1500 : 250); }
+function render(top) {
+  if (!uid) return;
+  flushText();
+  const t = TABS.find(x => x[0] === ui.tab), home = ui.tab === "inicio", y = scrollY;
+  const a = document.activeElement, fs = a?.id ? "#" + CSS.escape(a.id) : a?.dataset?.a ? `[data-a="${a.dataset.a}"][data-x="${CSS.escape(a.dataset.x || "")}"]` : "";
+  const det = !!$("details[open]"), mx = $(".months")?.scrollLeft;
+  $("#app").innerHTML = `<header class="${home ? "home" : ""}"><div class="row between"><div>${home ? `<p class="date">${cap(long(today()))}</p>` : ""}<h1>${home ? "Meu Ano" : t[1]}</h1></div><button type="button" class="ib badge" data-a="settings" data-x="" aria-label="Backup e configurações">${ic("settings")}<span id="bd"></span></button></div></header>
+  <main class="${home ? "home" : ""}">${V[ui.tab]()}</main>
+  <nav class="bar" aria-label="Seções">${TABS.map(([k, n, i]) => `<button type="button" data-a="tab" data-x="${k}" ${k === ui.tab ? `aria-current="page"` : ""}><span>${ic(i)}</span>${n}</button>`).join("")}</nav>`;
+  if (det && $("details")) $("details").open = true;
+  if ($(".months")) { if (mx != null) $(".months").scrollLeft = mx; else $(".months [aria-pressed=true]").scrollIntoView({ inline: "center", block: "nearest" }); }
+  scrollTo(0, top ? 0 : y);
+  if (fs && !top) $(fs)?.focus({ preventScroll: true });
+  badge(); chart(); loadPhotos();
+}
+function badge() { const b = $("#bd"); if (b) b.innerHTML = syncErr === "auth" || (syncErr === "erro" && pending.size) ? "<i></i>" : ""; const s = $("#syncmsg"); if (s) s.textContent = syncText(); }
+const syncText = () => syncErr === "auth" ? "Sua sessão expirou. Entre de novo para continuar salvando na nuvem." : pending.size ? `${pl(pending.size, "alteração salva", "alterações salvas")} no celular, esperando para subir à nuvem.` : syncErr ? "Sem conexão com a nuvem agora. O app continua funcionando." : "Tudo salvo na nuvem.";
+async function loadPhotos() {
+  for (const im of document.querySelectorAll("img[data-photo]")) {
+    const k = im.dataset.photo; let s = urls.get(k);
+    if (!s) { s = await getPhoto(k); if (!okPhoto(s)) continue; urls.set(k, s); if (urls.size > 70) urls.delete(urls.keys().next().value); }
+    im.src = s;
+  }
+}
+let pts = [];
+function chart() {
+  const s = $("#wchart"); if (!s) return;
+  const d = [...mem.weights].sort((a, b) => a[0] < b[0] ? -1 : 1), W = s.clientWidth, H = 210, L = 38, R = 14, T = 14, B = 28;
+  let lo = Math.min(...d.map(x => x[1].kg)), hi = Math.max(...d.map(x => x[1].kg)); const m = Math.max(1, (hi - lo) * .2); lo = Math.floor(lo - m); hi = Math.ceil(hi + m);
+  const a = d[0][0], span = daysBetween(a, d.at(-1)[0]) || 1;
+  const X = k => d.length === 1 ? (L + W - R) / 2 : L + daysBetween(a, k) / span * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  pts = d.map(([k, v]) => ({ x: X(k), y: Y(v.kg), k, v: v.kg }));
+  const st = Math.max(1, Math.ceil((hi - lo) / 4)); let g = "";
+  for (let v = lo; v <= hi; v += st) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F2E3E4"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  s.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  s.innerHTML = `<g font-size="13" fill="#79616D">${g}<text x="${d.length === 1 ? X(a) : L}" y="${H - 6}" text-anchor="${d.length === 1 ? "middle" : "start"}">${short(a)}</text>${d.length > 1 ? `<text x="${W - R}" y="${H - 6}" text-anchor="end">${short(d.at(-1)[0])}</text>` : ""}</g><polyline points="${pts.map(p => p.x + "," + p.y).join(" ")}" fill="none" stroke="#B53F68" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pts.length < 60 ? pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#fff" stroke="#B53F68" stroke-width="2.5"/>`).join("") : ""}<circle id="wdot" r="7" fill="#B53F68" visibility="hidden"/>`;
+}
+document.addEventListener("pointerdown", e => {
+  if (!e.target.closest?.("#wchart")) return; const x = e.clientX - $("#wchart").getBoundingClientRect().left, p = pts.reduce((a, b) => Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a);
+  $("#wdot").setAttribute("cx", p.x); $("#wdot").setAttribute("cy", p.y); $("#wdot").setAttribute("visibility", "visible"); $("#wtip").innerHTML = `<b>${nf(p.v, 1)} kg</b> em ${dt(p.k).toLocaleDateString("pt-BR")}`;
+});
+addEventListener("resize", () => chart());
+
+let toastT = 0, undo = null;
+function toast(msg, fn) { undo = fn || null; $("#toast").innerHTML = `<div><span>${esc(msg)}</span>${fn ? `<button type="button" data-a="undo" data-x="">Desfazer</button>` : ""}</div>`; clearTimeout(toastT); toastT = setTimeout(() => $("#toast").innerHTML = "", fn ? 7000 : 4000); }
+
+/* folhas (janelas de baixo) */
+const sheet = $("#sheet");
+function openSheet(html) { sheet.innerHTML = html; if (!sheet.open) { sheet.showModal(); history.pushState({ s: 1 }, ""); } sheet.scrollTop = 0; }
+function closeSheet() { if (sheet.open) { sheet.close(); if (history.state?.s) history.back(); } }
+sheet.addEventListener("cancel", e => { e.preventDefault(); closeSheet(); });
+sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
+const sh = t => `<div class="row between"><h2 id="sheet-title">${t}</h2><button type="button" class="ib" data-a="close" data-x="" aria-label="Fechar">${ic("x")}</button></div>`;
+const form = (f, x, title, body, del) => `<form data-f="${f}" data-x="${esc(x)}">${sh(title)}${body}<button class="btn main full">Salvar</button>${del ? btn(del, "Apagar", "ghost full", x, "trash-2") : ""}</form>`;
+const opt = (l, cur) => l.map(([k, n]) => `<option value="${k}" ${String(k) === String(cur) ? "selected" : ""}>${esc(n)}</option>`).join("");
+const S = {
+  task(id, freq) { const t = mem.tasks.get(id) || { freq }; openSheet(form("task", id, id ? "Editar entrega" : "Nova entrega", `<label class="f">O que você vai entregar?<input id="s1" name="text" maxlength="120" required value="${esc(t.text)}" placeholder="1 episódio de podcast"></label><label class="f">Repetição<select id="s2" name="freq">${opt([["day", "Todo dia"], ["week", "Uma vez por semana"]], t.freq)}</select></label>`, id && "delTask")); },
+  goal(id) { const g = mem.goals.get(id) || { period: ui.q ? "t" + ui.q : "ano", y: ui.y }, ys = Array.from({ length: curY() + 2 - FIRST }, (_, i) => FIRST + i); openSheet(form("goal", id, id ? "Editar meta" : "Nova meta", `<label class="f">Meta<input id="s1" name="title" maxlength="140" required value="${esc(g.title)}" placeholder="Conversar em inglês com segurança"></label><div class="row"><label class="f grow">Período<select id="s2" name="period">${opt(PERIODS, g.period)}</select></label><label class="f" style="width:110px">Ano<select id="s4" name="y">${opt(ys.map(y => [y, y]), g.y || FIRST)}</select></label></div><label class="f">Passos, um por linha (opcional)<textarea id="s3" name="ms" placeholder="Terminar 10 podcasts&#10;Fazer 5 conversas">${esc((g.ms || []).map(m => m.t).join("\n"))}</textarea></label>`, id && "delGoal")); },
+  reward(id) { const r = mem.rewards.get(id) || { p: "gym", mode: "seq", days: 10, from: today() }; openSheet(form("reward", id, id ? "Editar prêmio" : "Novo prêmio", `<label class="f">Meu prêmio<input id="s1" name="name" maxlength="120" required value="${esc(r.name)}" placeholder="Um dia de spa em casa"></label><label class="f">Hábito<select id="s2" name="p">${opt(Object.entries(PIL).map(([k, v]) => [k, v.n]), r.p)}</select></label><div class="row"><label class="f grow">Dias<input id="s3" name="days" inputmode="numeric" required value="${r.days}"></label><label class="f grow">Contagem<select id="s4" name="mode">${opt([["seq", "Seguidos"], ["tot", "No total"]], r.mode)}</select></label></div><p class="muted">Para academia, “No total” deixa os dias de descanso não atrapalharem.</p><label class="f">Contar a partir de<input id="s5" type="date" name="from" required value="${r.from}"></label>`, id && "delReward")); },
+  limit() { openSheet(form("limit", "", "Limite diário", `<label class="f">Calorias por dia<input id="s1" name="v" inputmode="numeric" required value="${conf().lim || KCAL_LIMIT}"></label><p class="muted">Mínimo de ${nf(LIMIT_MIN)} kcal. Vale para os próximos registros. Uma nutricionista pode dizer o valor certo para você.</p>`)); },
+  settings() { openSheet(`<div class="in">${sh("Backup e conta")}<div class="card"><p class="row">${ic("cloud")}<span id="syncmsg">${esc(syncText())}</span></p>${syncErr === "auth" ? btn("relogin", "Entrar de novo", "main") : btn("syncnow", "Sincronizar agora", "full")}</div>
+    <div class="card"><h3>Backup</h3><p class="muted">Guarda uma cópia de tudo, com as fotos, em um arquivo.</p>${btn("export", "Exportar backup (.json)", "yel full", "", "download")}<label><input type="file" id="imp" accept=".json,application/json"><span class="btn full">${ic("upload")}Importar backup (.json)</span></label></div>
+    <div class="card"><h3>Conta</h3><p class="muted" style="overflow-wrap:anywhere">${esc(session?.user?.email || localStorage.getItem("m27-mail") || "")}</p>${btn("password", "Trocar senha", "full", "", "key-round")}${btn("logout", "Sair", "ghost full", "", "log-out")}</div></div>`); },
+  password() { openSheet(form("password", "", "Trocar senha", `<input type="email" autocomplete="username" hidden value="${esc(session?.user?.email)}"><label class="f">Senha nova<input id="s1" type="password" name="a" autocomplete="new-password" minlength="8" required></label><label class="f">Repita a senha<input id="s2" type="password" name="b" autocomplete="new-password" minlength="8" required></label><p class="err" id="ferr"></p>`)); }
+};
+function celebrate(id) {
+  const r = mem.rewards.get(id); if (!r) return; const c = ["#F9CBD8", "#FBDF8B", "#B53F68", "#F2C443"];
+  openSheet(`<div class="in" style="text-align:center;justify-items:center"><div class="conf" aria-hidden="true">${Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${c[i % 4]};animation-delay:${Math.random() * .8}s"></i>`).join("")}</div><span class="ico y" style="width:88px;height:88px;border-radius:30px">${ic("gift").replace('class="i"', 'class="i" style="width:46px;height:46px"')}</span><p>Prêmio desbloqueado</p><h2 id="sheet-title" style="font-size:30px;overflow-wrap:anywhere">${esc(r.name)}</h2><p>Você completou ${pl(r.days, "dia", "dias")} ${PIL[r.p].unit}.</p>${btn("close", "Oba!", "main full")}</div>`);
+}
+
+/* ===== Ações ===== */
+async function act(fn, top) { const before = wonSet(); await fn(); render(top); const w = [...wonSet()].find(i => !before.has(i)); if (w) celebrate(w); }
+function del(kind, id, msg, extra) { const old = mem[kind].get(id); closeSheet(); act(() => put(kind, id, null)); toast(msg, () => act(() => put(kind, id, old))); }
+function route(tab, o = {}) {
+  flushText(); Object.assign(ui, { tab, sel: today(), vm: today().slice(0, 7), month: today().slice(0, 7), open: "" }, o);
+  const h = tab === "inicio" ? "#" : "#" + tab; if (location.hash.slice(1) !== h.slice(1)) history[location.hash.length > 1 ? "replaceState" : "pushState"](null, "", h === "#" ? location.pathname : h);
+  render(true);
+}
+addEventListener("popstate", () => { if (sheet.open) { sheet.close(); return; } if (!uid) return; const t = location.hash.slice(1); if (TABS.some(x => x[0] === (t || "inicio")) && ui.tab !== (t || "inicio")) { ui.tab = t || "inicio"; ui.sel = today(); render(true); } });
+
+const A = {
+  tab: x => route(x), goHab: x => route("habitos", { hab: x }), hab: x => { ui.hab = x; render(true); }, dia: x => { ui.dia = x; render(true); }, met: x => { ui.met = x; render(true); },
+  open: x => { ui.open = ui.open === x ? "" : x; render(); }, view: x => { ui.view = x; render(); }, q: x => { ui.q = ui.q === +x ? 0 : +x; render(); }, rev: x => { ui.rev = +x; render(); }, y: x => { ui.y += +x; render(); }, vy: x => { ui.vy += +x; render(); },
+  day: x => { const k = add(ui.sel, +x); if (k <= today()) { ui.sel = k; ui.vm = k.slice(0, 7); render(); } }, hoje: () => { ui.sel = today(); ui.vm = ui.sel.slice(0, 7); render(); },
+  sel: x => { ui.sel = x; render(true); }, entry: x => { ui.sel = x; ui.dia = "escrever"; render(true); },
+  vm: x => { ui.vm = add(ui.vm + "-15", x * 30).slice(0, 7); render(); }, dm: x => { ui.month = add(ui.month + "-15", x * 30).slice(0, 7); render(); },
+  quick(p) {
+    const t = today(), d = day(t), on = done(p, t);
+    if (p === "gym") return act(() => saveDay(t, { gym: !on }));
+    if (p === "skin") return act(() => saveDay(t, { skin: on ? null : Object.fromEntries(ST.map(s => [s, true])) }));
+    if (p === "food") { if (d.kcal) { ui.open = "food"; return render(); } return act(() => saveDay(t, { food: !d.food })); }
+    const l = sorted(mem.tasks).filter(([, x]) => x.freq === "day");
+    if (on) { act(() => saveDay(t, { en: null })); return toast("Inglês desmarcado", () => act(() => saveDay(t, { en: d.en }))); }
+    if (l.length !== 1) { ui.open = "english"; render(); if (l.length) toast("Toque na entrega que você fez"); return; }
+    act(() => saveDay(t, { en: { [l[0][0]]: true } }));
+  },
+  gym: k => act(() => saveDay(k, { gym: !day(k).gym })), food: k => act(() => saveDay(k, { food: !day(k).food })),
+  kzero(k) { const o = day(k); act(() => saveDay(k, { kcal: null, lim: null })); toast("Calorias zeradas", () => act(() => saveDay(k, { kcal: o.kcal, lim: o.lim }))); },
+  skin(x) { const [s, k] = x.split("|"), o = { ...day(k).skin }; o[s] ? delete o[s] : o[s] = true; act(() => saveDay(k, { skin: Object.keys(o).length ? o : null })); },
+  skinAll(x) { const [w, k] = x.split("|"), o = { ...day(k).skin }, on = SKIN[w].every(([s]) => o[s]); for (const [s] of SKIN[w]) on ? delete o[s] : o[s] = true; act(() => saveDay(k, { skin: Object.keys(o).length ? o : null })); },
+  task(x) { const [id, k] = x.split("|"), at = taskDay(id, mem.tasks.get(id), k), d = at || k, o = { ...day(d).en }; at ? delete o[id] : o[id] = true; act(() => saveDay(d, { en: Object.keys(o).length ? o : null })); },
+  newTask: f => S.task("", f), editTask: id => S.task(id), newGoal: () => S.goal(""), editGoal: id => S.goal(id), newReward: () => S.reward(""), editReward: id => S.reward(id), limit: () => S.limit(), settings: () => S.settings(), password: () => S.password(),
+  delTask: id => del("tasks", id, "Entrega apagada"), delGoal: id => del("goals", id, "Meta apagada"), delReward: id => del("rewards", id, "Prêmio apagado"), delW: id => del("weights", id, "Registro apagado"),
+  async delPhoto(k) { const s = await getPhoto(k); await act(async () => { await put("photos", k, null); urls.delete(k); await entry(k, { photo: null }); }); toast("Foto removida", () => act(async () => { await put("photos", k, { src: s }); await entry(k, { photo: true }); })); },
+  ms(x) { const [id, i] = x.split("|"), g = structuredClone(mem.goals.get(id)); g.ms[i].done = !g.ms[i].done; act(() => put("goals", id, g)); },
+  goalDone(id) { const g = mem.goals.get(id); act(() => put("goals", id, { ...g, done: !g.done })); },
+  claim(id) { const r = mem.rewards.get(id); act(() => put("rewards", id, { ...r, claimed: today() })); toast("Prêmio aproveitado", () => act(() => put("rewards", id, r))); },
+  again(id) { const { claimed, ...r } = mem.rewards.get(id); act(() => put("rewards", nid(), { ...r, from: add(today(), 1), at: Date.now() })); toast("Prêmio criado. Começa a contar amanhã."); },
+  async seed() {
+    await put("tasks", nid(), { text: "1 episódio de podcast em inglês", freq: "day", at: 1 }); await put("tasks", nid(), { text: "Prática de conversação", freq: "week", at: 2 });
+    await put("goals", nid(), { title: "Conversar em inglês com mais segurança", period: "ano", y: curY(), at: 1, ms: [{ t: "Ouvir 10 episódios de podcast", done: false }, { t: "Fazer 4 práticas de conversação", done: false }, { t: "Escrever 20 dias no diário", done: false }] });
+    await put("rewards", nid(), { name: "Noite de cinema com pipoca", p: "english", mode: "seq", days: 10, from: today(), at: 1 });
+    await put("config", "main", { ...conf(), welcomed: true }); render(); toast("Exemplos adicionados");
+  },
+  async noseed() { await put("config", "main", { ...conf(), welcomed: true }); render(); },
+  close: closeSheet, undo() { const f = undo; $("#toast").innerHTML = ""; undo = null; f?.(); },
+  async syncnow() { const s = $("#syncmsg"); s.textContent = "Sincronizando…"; await sync(); s.textContent = syncText(); }, relogin: () => { closeSheet(); login("Entre de novo para continuar."); },
+  async export(x, b) {
+    b.disabled = true; flushText(); const data = Object.fromEntries(KINDS.map(k => [k, {}]));
+    for (const r of await req(store("docs").getAll())) if (!r.deleted) data[r.kind][r.id] = r.data;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: "meu-ano", version: 1, exportedAt: new Date().toISOString(), data })], { type: "application/json" })); a.download = `meu-ano-backup-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); b.disabled = false; toast("Backup gerado. Procure em Downloads.");
+  },
+  async logout() { flushText(); await sync(); if (pending.size) { openSheet(`<div class="in">${sh("Ainda há coisas para salvar")}<p>${syncText()} Se sair agora, elas se perdem. Conecte-se à internet e tente de novo.</p>${btn("close", "Voltar", "main full")}${btn("logoutForce", "Sair mesmo assim", "ghost full")}</div>`); return; } A.logoutForce(); },
+  async logoutForce() { closeSheet(); const n = "meuano-" + uid; uid = null; clearTimeout(syncTimer); idb.close(); indexedDB.deleteDatabase(n); urls.clear(); localStorage.removeItem("m27-uid"); localStorage.removeItem("m27-mail"); await sb.auth.signOut({ scope: "local" }).catch(() => { }); session = null; history.replaceState(null, "", location.pathname); login(); },
+  mergeB: () => restore(false), replB: () => restore(true)
+};
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-a]"); if (b && !b.disabled) A[b.dataset.a]?.(b.dataset.x, b); });
+
+const num = v => { let s = String(v).trim().replace(/\s/g, ""); if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); return s === "" ? NaN : Number(s); };
+const int = v => { const s = String(v).replace(/[.\s]/g, ""); return /^\d+$/.test(s) ? +s : NaN; };
+const F = {
+  kcal(k, f, sub) { const v = int(f.get("v")), n = sub === "set" ? v : (day(k).kcal || 0) + v; if (!(v > 0) || n > 20000) return toast("Digite um número de calorias"); document.activeElement?.blur(); act(() => saveDay(k, { kcal: n, lim: conf().lim || KCAL_LIMIT })); },
+  weight(x, f) { const v = num(f.get("v")), d = f.get("d"); if (!(v >= 25 && v <= 350)) return toast("Digite o peso em kg, como 62,5"); if (!DATE.test(d) || d > today()) return toast("Escolha uma data até hoje"); document.activeElement?.blur(); act(() => put("weights", d, { kg: Math.round(v * 10) / 10 })); toast("Peso registrado"); },
+  min(k, f) { const s = f.get("v").trim(), v = s ? int(s) : 0; if (!(v >= 0 && v <= 1440)) return toast("Digite os minutos do dia"); document.activeElement?.blur(); act(() => saveDay(k, { min: v || null })); toast("Minutos salvos"); },
+  task(id, f) { const t = f.get("text").trim(); if (!t) return; const o = mem.tasks.get(id) || { at: Date.now() }; closeSheet(); act(() => put("tasks", id || nid(), { ...o, text: t, freq: f.get("freq") })); },
+  goal(id, f) { const t = f.get("title").trim(); if (!t) return; const o = mem.goals.get(id) || { at: Date.now() }, old = [...(o.ms || [])]; const ms = f.get("ms").split("\n").map(s => s.trim().slice(0, 200)).filter(Boolean).slice(0, 50).map(s => { const i = old.findIndex(m => m.t === s); return { t: s, done: i >= 0 ? old.splice(i, 1)[0].done : false }; }); closeSheet(); act(() => put("goals", id || nid(), { ...o, title: t, period: f.get("period"), y: +f.get("y"), ms })); },
+  reward(id, f) { const n = f.get("name").trim(), d = int(f.get("days")); if (!n) return; if (!(d >= 1 && d <= 366)) return toast("Escolha de 1 a 366 dias"); const o = mem.rewards.get(id) || { at: Date.now() }; closeSheet(); setTimeout(() => act(() => put("rewards", id || nid(), { ...o, name: n, p: f.get("p"), mode: f.get("mode"), days: d, from: f.get("from") })), 200); },
+  limit(x, f) { const v = int(f.get("v")); if (!(v >= LIMIT_MIN && v <= 6000)) return toast(`Escolha um valor a partir de ${nf(LIMIT_MIN)} kcal`); closeSheet(); act(async () => { await put("config", "main", { ...conf(), lim: v }); if (day(today()).kcal) await saveDay(today(), { lim: v }); }); },
+  async password(x, f) { const er = $("#ferr"); if (f.get("a") !== f.get("b")) return er.textContent = "As senhas não são iguais."; const { error } = await sb.auth.updateUser({ password: f.get("a") }); if (error) return er.textContent = "Não deu para trocar agora. Verifique a internet e use uma senha diferente da atual."; closeSheet(); toast("Senha trocada"); },
+  async login(x, f, s, el) {
+    const b = el.querySelector("button"), er = $("#ferr"); b.disabled = true; er.textContent = "";
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({ email: f.get("email").trim(), password: f.get("pw") });
+      if (error) { er.textContent = error.status === 400 ? "E-mail ou senha incorretos." : error.status === 429 ? "Muitas tentativas. Espere um pouco e tente de novo." : "Sem conexão. Verifique a internet e tente de novo."; b.disabled = false; return; }
+      session = data.session; localStorage.setItem("m27-uid", data.user.id); localStorage.setItem("m27-mail", data.user.email); await start(data.user.id);
+    } catch { er.textContent = "Algo deu errado. Tente de novo."; b.disabled = false; }
+  }
+};
+document.addEventListener("submit", e => { e.preventDefault(); const f = e.target, d = new FormData(f); F[f.dataset.f]?.(f.dataset.x, d, e.submitter?.value, f); });
+
+/* textos longos: gravam enquanto digita */
+const texts = new Map(); let textT = 0;
+const entry = (k, patch) => { const e = { ...(mem.entries.get(k) || {}), ...patch }; if (!e.photo) delete e.photo; return put("entries", k, e.text?.trim() || e.photo ? e : null); };
+function flushText() {
+  clearTimeout(textT);
+  for (const [id, v] of texts) { const [t, x, f] = id.split("|"); t === "entry" ? entry(x, { text: v }) : put("reviews", x, { ...(mem.reviews.get(x) || {}), [f]: v }); }
+  texts.clear();
+}
+document.addEventListener("input", e => { const t = e.target.dataset?.t; if (!t) return; texts.set(t + "|" + e.target.dataset.x, e.target.value); if (t === "entry") $("#wc").textContent = pl(words(e.target.value), "palavra", "palavras"); clearTimeout(textT); textT = setTimeout(() => { const b = wonSet(); flushText(); const w = [...wonSet()].find(i => !b.has(i)); if (w && !sheet.open) toast(`Prêmio desbloqueado: ${mem.rewards.get(w).name}`); }, 700); });
+
+/* foto: até 600px de largura, JPEG 0,65; reduz mais só se ainda ficar pesada */
+async function shrink(file) {
+  const u = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = u; await im.decode();
+    let w = Math.min(600, im.naturalWidth), q = .65, s;
+    do { const c = document.createElement("canvas"); c.width = w; c.height = Math.max(1, Math.round(im.naturalHeight * w / im.naturalWidth)); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); s = c.toDataURL("image/jpeg", q); w = Math.round(w * .8); } while (s.length > 3e5 && w > 120);
+    return s;
+  } finally { URL.revokeObjectURL(u); }
+}
+let backup = null;
+document.addEventListener("change", async e => {
+  const el = e.target, file = el.files?.[0]; if (!file) return;
+  if (el.id === "ph") {
+    const k = ui.sel;
+    let src; try { src = await shrink(file); } catch { return toast("Não consegui abrir essa foto. Tente outra."); }
+    act(async () => { await put("photos", k, { src }); urls.set(k, src); await entry(k, { photo: true }); });
+  } else if (el.id === "imp") {
+    try {
+      const j = JSON.parse(await file.text()); if (j.app !== "meu-ano" || typeof j.data !== "object") throw 0;
+      const rows = []; for (const k of KINDS) for (const [id, d] of Object.entries(j.data[k] || {})) if (valid(k, id, d)) rows.push([k, id, d]);
+      if (!rows.length) throw 0; backup = rows;
+      const n = k => rows.filter(r => r[0] === k).length;
+      openSheet(`<div class="in">${sh("Importar backup")}<p>O arquivo tem ${pl(n("days"), "dia registrado", "dias registrados")}, ${pl(n("entries"), "página de diário", "páginas de diário")}, ${pl(n("photos"), "foto", "fotos")} e ${pl(n("goals"), "meta", "metas")}.</p>${btn("mergeB", "Juntar com o que já tenho", "main full")}<p class="muted">Se o mesmo dia existir nos dois, vale o do arquivo.</p>${btn("replB", "Substituir tudo pelo arquivo", "ghost full")}<p class="muted">Apaga do app o que não estiver no arquivo.</p></div>`);
+    } catch { toast("Esse arquivo não é um backup do Meu Ano"); }
+  }
+  el.value = "";
+});
+function valid(k, id, d) {
+  if (!d || typeof d !== "object" || Array.isArray(d) || !/^[\w-]{1,80}$/.test(id)) return false;
+  if (["days", "weights", "entries", "photos"].includes(k) && (!DATE.test(id) || key(dt(id)) !== id)) return false;
+  const str = v => typeof v === "string", nn = v => v == null || (typeof v === "number" && isFinite(v));
+  return { days: () => nn(d.kcal) && nn(d.lim) && nn(d.min), weights: () => typeof d.kg === "number", tasks: () => str(d.text) && ["day", "week"].includes(d.freq), rewards: () => str(d.name) && !!PIL[d.p] && Number.isInteger(d.days) && d.days > 0 && DATE.test(d.from) && d.from > "2020", goals: () => str(d.title) && nn(d.y) && PERIODS.some(p => p[0] === d.period) && (!d.ms || Array.isArray(d.ms) && d.ms.every(m => m && str(m.t))), reviews: () => /^\d{4}-\d{2}$/.test(id), entries: () => d.text == null || str(d.text), photos: () => okPhoto(d.src) && d.src.length < 5e5, config: () => id === "main" && nn(d.lim) }[k]();
+}
+async function restore(all) {
+  const rows = backup; if (!rows) return; backup = null; openSheet(`<div class="in"><h2 id="sheet-title">Importando…</h2><p>Não feche o app.</p></div>`);
+  try {
+    for (const [k, id, d] of rows) await put(k, id, d);
+    if (all) { const keep = new Set(rows.map(r => r[0] + "/" + r[1])); for (const k of KINDS) for (const id of [...mem[k].keys()]) if (!keep.has(k + "/" + id)) await put(k, id, null); }
+    urls.clear(); closeSheet(); render(true); toast("Backup importado");
+  } catch { closeSheet(); render(); }
+}
+
+/* ===== Início do app ===== */
+function login(msg = "") {
+  $("#app").innerHTML = `<div class="login"><form data-f="login"><div><h1>Meu Ano</h1><p class="muted">Rotina, hábitos e metas</p></div>${msg ? `<p>${esc(msg)}</p>` : ""}<label class="f">E-mail<input id="lm" name="email" type="email" autocomplete="username" inputmode="email" required></label><label class="f">Senha<input id="lp" name="pw" type="password" autocomplete="current-password" required></label><p class="err" id="ferr" role="alert"></p><button class="btn main full">Entrar</button><p class="muted">Você só precisa entrar uma vez neste celular.</p></form></div>`;
+}
+async function start(id) {
+  await openLocal(id);
+  if (!await meta("ready")) { // primeira vez neste aparelho: busca tudo antes de mostrar
+    $("#app").innerHTML = `<p class="boot">Buscando seus dados…</p>`;
+    try { await pull(false); await setMeta("ready", 1); } catch { uid = null; idb.close(); $("#app").innerHTML = `<div class="boot"><p>Não consegui buscar seus dados. Verifique a internet.</p><p style="margin-top:16px"><button class="btn main" onclick="location.reload()">Tentar de novo</button></p></div>`; return; }
+  }
+  const h = location.hash.slice(1); if (TABS.some(t => t[0] === h)) ui.tab = h;
+  render(true); sync();
+}
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { flushText(); hiddenAt = Date.now(); if (pending.size) sync(); return; }
+  if (!uid) return;
+  if (Date.now() - hiddenAt > 2 * 36e5 && navigator.onLine && !sheet.open) return location.reload(); // pega a versão nova do app
+  tick(); sync();
+});
+function tick() { const t = today(); if (t !== ui.now) { if (ui.sel === ui.now) ui.sel = t; if (t.slice(0, 4) !== ui.now.slice(0, 4)) ui.y = ui.vy = curY(); ui.now = t; laterRender(); } }
+addEventListener("pagehide", flushText);
+addEventListener("online", () => sync());
+setInterval(() => { if (!document.hidden) { tick(); sync(); } }, 6e4);
+
+(async () => {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
+  sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { storageKey: "m27-auth", detectSessionInUrl: false } });
+  const id = localStorage.getItem("m27-uid");
+  try { if (id) await start(id); else login(); }
+  catch (e) { console.error(e); $("#app").innerHTML = `<div class="boot"><p>O app não conseguiu abrir o armazenamento do celular. Feche e abra de novo, fora do modo anônimo.</p></div>`; }
+})();
+
+</script>
+</body>
+</html>
