@@ -186,6 +186,14 @@ nav.bar button:active span{transform:scale(.88)}nav.bar span{transition:backgrou
 dialog[open]{animation:sobe .28s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:surge .2s}
 #toast div{animation:pula .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes sobe{from{transform:translateY(60px);opacity:0}}@keyframes surge{from{opacity:0}}@keyframes pula{from{transform:translateY(16px) scale(.96);opacity:0}}
+nav.bar{isolation:isolate}nav.bar [aria-current] span{background:none}
+nav.bar::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:var(--w,0);height:var(--h,0);transform:translate(var(--l,0),var(--t,0));border-radius:15px;background:var(--pink);transition:transform .32s cubic-bezier(.2,.8,.2,1)}nav.bar.still::before{transition:none}
+nav.bar [aria-current] .i{animation:pulinho .32s ease-out}@keyframes pulinho{40%{transform:translateY(-3px) scale(1.1)}}
+.item .t{text-decoration:line-through;text-decoration-color:transparent;transition:color .25s,text-decoration-color .25s}
+.cal button,.year i,.stats div{transition:background-color .25s,color .25s,box-shadow .2s,transform .16s}.cal button:active{transform:scale(.88)}
+dialog.ghost{display:block;position:fixed;margin:0;max-height:none;animation:none!important;pointer-events:none;z-index:30}
+.login form{animation:sobe .4s cubic-bezier(.2,.8,.2,1)}.boot{animation:surge .4s}
+main{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important}}
 
 </style>
@@ -422,16 +430,16 @@ const btn = (a, label, cls = "", x = "", i = "") => `<button type="button" class
 const bar = (v, cls = "", label = "") => `<div class="barr ${cls}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v)}" aria-label="${esc(label)}"><i style="width:${Math.min(100, v)}%"></i></div>`;
 const item = (on, a, x, text, extra = "") => `<button type="button" class="item ${on ? "on" : ""}" aria-pressed="${!!on}" data-a="${a}" data-x="${esc(x)}"><span class="ck">${ic("check")}</span><span class="grow"><span class="t">${esc(text)}</span>${extra}</span></button>`;
 const tabs = (a, list, cur) => `<div class="tabs wide">${list.map(([k, n]) => `<button type="button" data-a="${a}" data-x="${k}" aria-pressed="${k === cur}">${n}</button>`).join("")}</div>`;
-const stats = l => `<div class="stats">${l.map(([n, t]) => `<div><span class="num">${n}</span><span>${t}</span></div>`).join("")}</div>`;
+const stats = l => `<div class="stats">${l.map(([n, t]) => `<div><span class="num" data-n>${n}</span><span>${t}</span></div>`).join("")}</div>`;
 function dayNav() {
   const t = today();
-  return `<div class="wide"><div class="row between"><button type="button" class="ib" data-a="day" data-x="-1" aria-label="Dia anterior">${ic("chevron-left")}</button>
-  <div style="text-align:center"><b>${ui.sel === t ? "Hoje" : ui.sel === add(t, -1) ? "Ontem" : cap(dt(ui.sel).toLocaleDateString("pt-BR", { weekday: "long" }))}</b><div class="muted">${dt(ui.sel).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}</div></div>
+  return `<div class="wide" data-key="daynav"><div class="row between"><button type="button" class="ib" data-a="day" data-x="-1" aria-label="Dia anterior">${ic("chevron-left")}</button>
+  <div style="text-align:center" data-slide="${ui.sel}"><b>${ui.sel === t ? "Hoje" : ui.sel === add(t, -1) ? "Ontem" : cap(dt(ui.sel).toLocaleDateString("pt-BR", { weekday: "long" }))}</b><div class="muted">${dt(ui.sel).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}</div></div>
   <button type="button" class="ib" data-a="day" data-x="1" aria-label="Próximo dia" ${ui.sel >= t ? "disabled" : ""}>${ic("chevron-right")}</button></div>
-  ${ui.sel !== t ? `<div style="text-align:center"><button type="button" class="link" data-a="hoje">Voltar para hoje</button></div>` : ""}</div>`;
+  ${ui.sel !== t ? `<div class="fx" style="text-align:center"><button type="button" class="link" data-a="hoje">Voltar para hoje</button></div>` : ""}</div>`;
 }
 function yearNav(a, y, max) {
-  return `<div class="row between wide"><button type="button" class="ib" data-a="${a}" data-x="-1" aria-label="Ano anterior" ${y <= FIRST ? "disabled" : ""}>${ic("chevron-left")}</button><h3>${y}</h3><button type="button" class="ib" data-a="${a}" data-x="1" aria-label="Próximo ano" ${y >= max ? "disabled" : ""}>${ic("chevron-right")}</button></div>`;
+  return `<div class="row between wide"><button type="button" class="ib" data-a="${a}" data-x="-1" aria-label="Ano anterior" ${y <= FIRST ? "disabled" : ""}>${ic("chevron-left")}</button><h3 data-slide="${y}">${y}</h3><button type="button" class="ib" data-a="${a}" data-x="1" aria-label="Próximo ano" ${y >= max ? "disabled" : ""}>${ic("chevron-right")}</button></div>`;
 }
 function yearGrid(level, label, y = curY()) {
   const t = today(); let h = "";
@@ -440,17 +448,17 @@ function yearGrid(level, label, y = curY()) {
     for (let d = 1; d <= n; d++) { const k = `${y}-${pad(m)}-${pad(d)}`; h += `<i class="${k > t ? "f" : "c" + level(k)}${k === t ? " n" : ""}"></i>`; }
     h += "</div>";
   }
-  return `<div class="year" role="img" aria-label="${esc(label)}">${h}</div>`;
+  return `<div class="year" data-key="year" data-slide="${y}" role="img" aria-label="${esc(label)}">${h}</div>`;
 }
 function monthNav(a, m) {
   const [y, mo] = m.split("-").map(Number);
-  return `<div class="row between"><button type="button" class="ib" data-a="${a}" data-x="-1" aria-label="Mês anterior">${ic("chevron-left")}</button><h3>${cap(MES[mo - 1])} ${y}</h3><button type="button" class="ib" data-a="${a}" data-x="1" aria-label="Próximo mês" ${m >= today().slice(0, 7) ? "disabled" : ""}>${ic("chevron-right")}</button></div>`;
+  return `<div class="row between"><button type="button" class="ib" data-a="${a}" data-x="-1" aria-label="Mês anterior">${ic("chevron-left")}</button><h3 data-slide="${m}">${cap(MES[mo - 1])} ${y}</h3><button type="button" class="ib" data-a="${a}" data-x="1" aria-label="Próximo mês" ${m >= today().slice(0, 7) ? "disabled" : ""}>${ic("chevron-right")}</button></div>`;
 }
 function monthCells(m, cell) {
   const [y, mo] = m.split("-").map(Number), n = new Date(y, mo, 0).getDate(), t = today();
   let h = "DSTQQSS".split("").map(d => `<small>${d}</small>`).join("") + "<span></span>".repeat(new Date(y, mo - 1, 1).getDay());
   for (let d = 1; d <= n; d++) { const k = `${m}-${pad(d)}`; h += k > t ? `<span class="fut">${d}</span>` : cell(k, d); }
-  return `<div class="cal">${h}</div>`;
+  return `<div class="cal" data-key="cal" data-slide="${m}">${h}</div>`;
 }
 function calendar(p) {
   const yr = ui.view === "ano";
@@ -460,17 +468,17 @@ function calendar(p) {
 }
 function taskList(k, freq) {
   const l = sorted(mem.tasks).filter(([, t]) => t.freq === freq);
-  return l.length ? `<ul class="items">${l.map(([id, t]) => { const on = taskDay(id, t, k); return `<li class="row">${item(on, "task", id + "|" + k, t.text, on && on !== k ? `<div class="muted">feito em ${short(on)}</div>` : "")}<button type="button" class="ib" data-a="editTask" data-x="${id}" aria-label="Editar ${esc(t.text)}">${ic("pencil")}</button></li>`; }).join("")}</ul>` : "";
+  return l.length ? `<ul class="items">${l.map(([id, t]) => { const on = taskDay(id, t, k); return `<li class="row" data-key="t${id}">${item(on, "task", id + "|" + k, t.text, on && on !== k ? `<div class="muted">feito em ${short(on)}</div>` : "")}<button type="button" class="ib" data-a="editTask" data-x="${id}" aria-label="Editar ${esc(t.text)}">${ic("pencil")}</button></li>`; }).join("")}</ul>` : "";
 }
 function savCard(id, g) {
   const s = saved(g), left = g.target - s, ok = left <= 0, v = Math.max(0, Math.min(100, Math.floor(s / g.target * 100))), n = g.due && !ok ? monthsLeft(g.due) : 0;
   const due = !g.due || ok ? "" : n < 1 ? `O prazo era ${monthName(g.due)} e já passou. Você pode mudar a data quando quiser.` : n === 1 ? "O prazo é este mês." : `São <b>${brl(Math.ceil(left / n))} por mês</b> até ${monthName(g.due)}.`;
   const h = g.deps.map((d, i) => [d, i]).sort((a, b) => a[0].d === b[0].d ? b[1] - a[1] : a[0].d < b[0].d ? 1 : -1);
-  return `<section class="card ${ok ? "y" : ""}"><div class="row"><h3 class="grow" style="overflow-wrap:anywhere">${esc(g.title)}</h3><button type="button" class="ib" data-a="editSav" data-x="${esc(id)}" aria-label="Editar meta de dinheiro">${ic("pencil")}</button></div>
-  <div><span class="num" style="font-size:26px">${brl(s)}</span> <span class="muted">de&nbsp;${brl(g.target)}</span></div><div class="row"><div class="grow">${bar(v, "", g.title)}</div><b>${v}%</b></div>
+  return `<section class="card ${ok ? "y" : ""}" data-key="s${esc(id)}"><div class="row"><h3 class="grow" style="overflow-wrap:anywhere">${esc(g.title)}</h3><button type="button" class="ib" data-a="editSav" data-x="${esc(id)}" aria-label="Editar meta de dinheiro">${ic("pencil")}</button></div>
+  <div><span class="num" data-n style="font-size:26px">${brl(s)}</span> <span class="muted">de&nbsp;${brl(g.target)}</span></div><div class="row"><div class="grow">${bar(v, "", g.title)}</div><b data-n>${v}%</b></div>
   ${ok ? `<p><b>Meta completa. Você conseguiu!</b></p>` : `<p>Faltam <b>${brl(left)}</b>.${due ? " " + due : ""}</p>`}
   <div class="row">${btn("depIn", "Guardar", "main grow", id)}${btn("depOut", "Retirar", "grow", id)}</div>
-  ${h.length ? `<details data-k="${esc(id)}"><summary class="link">Ver histórico (${h.length})</summary><ul class="items">${h.map(([d]) => `<li class="row" style="padding:6px 0"><div class="grow"><b>${d.v < 0 ? "− " : "+ "}${brl(Math.abs(d.v))}</b><div class="muted">${d.v < 0 ? "Retirado" : "Guardado"} em ${dt(d.d).toLocaleDateString("pt-BR")}</div></div><button type="button" class="ib" data-a="delDep" data-x="${esc(id + "|" + d.id)}" aria-label="Apagar registro">${ic("trash-2")}</button></li>`).join("")}</ul></details>` : ""}</section>`;
+  ${h.length ? `<details data-k="${esc(id)}"><summary class="link">Ver histórico (${h.length})</summary><ul class="items">${h.map(([d]) => `<li class="row" data-key="d${esc(d.id)}" style="padding:6px 0"><div class="grow"><b>${d.v < 0 ? "− " : "+ "}${brl(Math.abs(d.v))}</b><div class="muted">${d.v < 0 ? "Retirado" : "Guardado"} em ${dt(d.d).toLocaleDateString("pt-BR")}</div></div><button type="button" class="ib" data-a="delDep" data-x="${esc(id + "|" + d.id)}" aria-label="Apagar registro">${ic("trash-2")}</button></li>`).join("")}</ul></details>` : ""}</section>`;
 }
 const skinList = (k, w) => `<ul class="items">${SKIN[w].map(([s, n]) => `<li>${item(day(k).skin?.[s], "skin", s + "|" + k, n)}</li>`).join("")}</ul>`;
 
@@ -680,13 +688,13 @@ const V = {
     const body = { gym: () => btn("goHab", "Ver calendário", "full", "gym"), english: () => (taskList(t, "day") + taskList(t, "week") || `<p class="muted">Você ainda não tem entregas.</p>`) + btn("newTask", "Nova entrega", "full", "day", "plus"), skin: () => `<h3>Manhã</h3>${skinList(t, "am")}<h3 style="margin-top:12px">Noite</h3>${skinList(t, "pm")}` };
     const rw = sorted(mem.rewards).map(([id, r]) => [id, r, reward(r)]), next = rw.filter(x => !x[2].won).sort((a, b) => b[2].now / b[1].days - a[2].now / a[1].days)[0], ready = rw.filter(x => x[2].won && !x[1].claimed);
     const fresh = !conf().welcomed && !mem.tasks.size && !mem.goals.size && !mem.rewards.size;
-    return `<section class="card wide"><div class="row between"><h2>Hoje</h2><b>${n === 3 ? "Dia completo" : `${n} de 3`}</b></div>${bar(pct(n, 3), "y", "Hábitos de hoje")}
+    return `<section class="card wide"><div class="row between"><h2>Hoje</h2><b data-n>${n === 3 ? "Dia completo" : `${n} de 3`}</b></div>${bar(pct(n, 3), "y", "Hábitos de hoje")}
       <div>${P3.map(p => `<div class="pil"><div class="top"><button type="button" class="open" data-a="open" data-x="${p}" aria-expanded="${ui.open === p}"><span class="ico ${PIL[p].y ? "y" : ""}">${ic(PIL[p].i)}</span><span class="grow"><b>${PIL[p].n}</b><span class="muted">${sub[p]}</span></span></button><button type="button" class="${done(p, t) ? "on" : ""}" data-a="quick" data-x="${p}" aria-pressed="${done(p, t)}" aria-label="Marcar ${PIL[p].n}"><span class="ck ${done(p, t) ? "on" : ""}">${ic("check")}</span></button></div>${ui.open === p ? `<div class="body stack">${body[p]()}</div>` : ""}</div>`).join("")}<div class="pil"><div class="top"><button type="button" class="open" data-a="goFood" data-x=""><span class="ico">${ic("salad")}</span><span class="grow"><b>Alimentação</b><span class="muted">${nm ? pl(nm, "refeição anotada", "refeições anotadas") : "O que você comeu hoje?"}</span></span></button><button type="button" class="ib" style="background:var(--pink2);color:var(--rose2)" data-a="goFood" data-x="1" aria-label="Anotar refeição">${ic("plus")}</button></div></div></div></section>
-    ${fresh ? `<section class="card y wide"><h2>Boas-vindas ao seu ano</h2><p>Quer começar com alguns exemplos de entregas, meta e prêmio? Dá para editar ou apagar tudo depois.</p><div class="pair">${btn("seed", "Colocar exemplos", "main")}${btn("noseed", "Começar vazio", "ghost")}</div></section>` : ""}
-    ${ready.map(([id, r]) => `<section class="card won wide"><div class="row"><span class="ico y">${ic("gift")}</span><div class="grow"><h3>Prêmio liberado: ${esc(r.name)}</h3></div></div>${btn("claim", "Já aproveitei", "main", id)}</section>`).join("")}
+    ${fresh ? `<section class="card y wide" data-key="hi"><h2>Boas-vindas ao seu ano</h2><p>Quer começar com alguns exemplos de entregas, meta e prêmio? Dá para editar ou apagar tudo depois.</p><div class="pair">${btn("seed", "Colocar exemplos", "main")}${btn("noseed", "Começar vazio", "ghost")}</div></section>` : ""}
+    ${ready.map(([id, r]) => `<section class="card won wide" data-key="w${id}"><div class="row"><span class="ico y">${ic("gift")}</span><div class="grow"><h3>Prêmio liberado: ${esc(r.name)}</h3></div></div>${btn("claim", "Já aproveitei", "main", id)}</section>`).join("")}
     <section class="card"><h2>${y.wait ? `${curY()} começa em ${pl(y.wait, "dia", "dias")}` : `${nf(y.p, 1)}% de ${curY()} já passou`}</h2>${bar(y.p, "", "Quanto do ano passou")}
       ${yearGrid(k => [0, 2, 3, 4][count3(k)], "Hábitos cumpridos em cada dia do ano")}<div class="key">0<i style="background:var(--empty)"></i><i style="background:#FBD36A"></i><i style="background:#F19DB4"></i><i style="background:#B53F68"></i>3 hábitos no dia</div>
-      <p>${y.rate == null ? "Sua taxa de consistência aparece aqui quando o ano começar." : `<b class="num" style="font-size:26px">${y.rate}%</b> de consistência no ano`}</p></section>
+      <p>${y.rate == null ? "Sua taxa de consistência aparece aqui quando o ano começar." : `<b class="num" data-n style="font-size:26px">${y.rate}%</b> de consistência no ano`}</p></section>
     <div class="stack" style="gap:16px"><section class="card"><h2>Sequências</h2>${stats(P3.map(p => [streak(p), PIL[p].n]))}<p class="muted">Dias seguidos. Hoje só entra na conta depois de marcado.</p></section>
     ${next ? `<section class="card"><h2>Próximo prêmio</h2><p><b>${esc(next[1].name)}</b></p>${bar(next[2].now / next[1].days * 100, "y", "Progresso do prêmio")}<p class="muted">${next[2].now} de ${pl(next[1].days, "dia", "dias")} ${PIL[next[1].p].unit}</p></section>` : ""}</div>`;
   },
@@ -695,7 +703,7 @@ const V = {
     if (p === "food") {
       const w = [...mem.weights].sort((a, b) => a[0] < b[0] ? 1 : -1);
       h = foodCards(k) + `<section class="card"><h2>Peso</h2><form data-f="weight" class="stack"><input type="hidden" name="d" value="${k}"><div class="row"><label class="f grow">${k === today() ? "Peso de hoje, em kg" : `Peso em ${+k.slice(8)}/${+k.slice(5, 7)}, em kg`}<input id="wv" name="v" inputmode="decimal" autocomplete="off" placeholder="62,5" required></label></div><button class="btn main full">Registrar peso</button></form>
-      ${w.length ? `<svg class="chart" id="wchart" role="img" aria-label="Evolução do peso"></svg><p class="muted" id="wtip" style="text-align:center">${w.length > 1 ? "Toque no gráfico para ver cada registro" : "O gráfico ganha forma a partir do segundo registro"}</p><details><summary class="link">Ver registros (${w.length})</summary><ul class="items">${w.map(([d, x]) => `<li class="row"><span class="grow">${dt(d).toLocaleDateString("pt-BR")}</span><b>${nf(x.kg, 1)} kg</b><button type="button" class="ib" data-a="delW" data-x="${d}" aria-label="Apagar">${ic("trash-2")}</button></li>`).join("")}</ul></details>` : `<p class="muted">Registre o primeiro peso para começar o gráfico.</p>`}</section>`;
+      ${w.length ? `<svg class="chart" id="wchart" role="img" aria-label="Evolução do peso"></svg><p class="muted" id="wtip" style="text-align:center">${w.length > 1 ? "Toque no gráfico para ver cada registro" : "O gráfico ganha forma a partir do segundo registro"}</p><details><summary class="link">Ver registros (${w.length})</summary><ul class="items">${w.map(([d, x]) => `<li class="row" data-key="w${d}"><span class="grow">${dt(d).toLocaleDateString("pt-BR")}</span><b>${nf(x.kg, 1)} kg</b><button type="button" class="ib" data-a="delW" data-x="${d}" aria-label="Apagar">${ic("trash-2")}</button></li>`).join("")}</ul></details>` : `<p class="muted">Registre o primeiro peso para começar o gráfico.</p>`}</section>`;
     } else if (p === "gym") {
       h = `<section class="card"><button type="button" class="big ${day(k).gym ? "on" : ""}" data-a="gym" data-x="${k}" aria-pressed="${!!day(k).gym}"><span class="ck">${ic("check")}</span>${day(k).gym ? "Exercício feito" : "Marcar exercício do dia"}</button>${stats([[streak("gym"), "dias seguidos"], [monthTotal("gym", today()), "treinos no mês"], [yearTotal("gym"), "treinos em " + curY()]])}</section>`;
     } else if (p === "english") {
@@ -705,7 +713,7 @@ const V = {
       <section class="card"><h2>Minutos do dia</h2><form data-f="min" data-x="${k}" class="row"><input id="mi" name="v" inputmode="numeric" autocomplete="off" placeholder="Opcional" aria-label="Minutos dedicados" value="${day(k).min || ""}"><button class="btn">Salvar</button></form>${stats([[streak("english"), "dias seguidos"], [yearTotal("english"), "dias em " + curY()], [nf(min), "minutos no mês"]])}</section>`;
     } else {
       const n = skinN(k);
-      h = `<section class="card"><div class="row between"><h2>Rotina</h2><b>${n === 5 ? "Completa" : `${n} de 5`}</b></div>${bar(n * 20, "y", "Passos de skin care")}
+      h = `<section class="card"><div class="row between"><h2>Rotina</h2><b data-n>${n === 5 ? "Completa" : `${n} de 5`}</b></div>${bar(n * 20, "y", "Passos de skin care")}
       ${[["am", "Manhã", "sun"], ["pm", "Noite", "moon"]].map(([w, t, i]) => `<div><div class="row between"><h3 class="row">${ic(i)}${t}</h3><button type="button" class="link" data-a="skinAll" data-x="${w}|${k}">${SKIN[w].every(([s]) => day(k).skin?.[s]) ? "Desmarcar" : "Marcar tudo"}</button></div>${skinList(k, w)}</div>`).join("")}${stats([[streak("skin"), "dias seguidos"], [yearTotal("skin"), "dias completos em " + curY()]])}</section>`;
     }
     return tabs("hab", [["food", "Alimentação"], ["gym", "Academia"], ["english", "Inglês"], ["skin", "Skin care"]], p) + dayNav() + h + calendar(p);
@@ -720,13 +728,13 @@ const V = {
     }
     const l = [...new Set([...mem.entries.keys(), ...mem.photos.keys()])].filter(k => k.startsWith(ui.month) && done("diary", k)).sort().reverse();
     return head + `<section class="card">${monthNav("dm", ui.month)}${monthCells(ui.month, (k, d) => { const ph = mem.photos.has(k), has = done("diary", k); return `<button type="button" data-a="entry" data-x="${k}" class="${has ? "has" : ""}" aria-label="${d}${has ? ", com registro" : ""}">${ph ? `<img data-photo="${k}" alt=""><b>${d}</b>` : d}</button>`; })}</section>
-      <section class="stack">${l.length ? `<div class="gal">${l.map(k => `<button type="button" data-a="entry" data-x="${k}">${mem.photos.has(k) ? `<img data-photo="${k}" alt="">` : ""}<span><b>${cap(long(k))}</b><br>${esc((mem.entries.get(k)?.text || "").slice(0, 220))}</span></button>`).join("")}</div>` : `<div class="card p"><p>Nenhum registro neste mês.</p></div>`}</section>`;
+      <section class="stack" data-slide="${ui.month}">${l.length ? `<div class="gal">${l.map(k => `<button type="button" data-a="entry" data-x="${k}">${mem.photos.has(k) ? `<img data-photo="${k}" alt="">` : ""}<span><b>${cap(long(k))}</b><br>${esc((mem.entries.get(k)?.text || "").slice(0, 220))}</span></button>`).join("")}</div>` : `<div class="card p"><p>Nenhum registro neste mês.</p></div>`}</section>`;
   },
   metas() {
     const head = tabs("met", [["metas", "Metas"], ["revisao", "Revisão do mês"], ["dinheiro", "Dinheiro"]], ui.met) + (ui.met === "dinheiro" ? "" : yearNav("y", ui.y, curY() + 1));
     if (ui.met === "dinheiro") {
       const l = sorted(mem.savings);
-      return head + (l.length > 1 ? `<section class="card p wide"><div><span class="muted">Total guardado em ${l.length} metas</span><div class="num" style="font-size:28px;overflow-wrap:anywhere">${brl(l.reduce((s, [, g]) => s + saved(g), 0))}</div></div></section>` : "")
+      return head + (l.length > 1 ? `<section class="card p wide"><div><span class="muted">Total guardado em ${l.length} metas</span><div class="num" data-n style="font-size:28px;overflow-wrap:anywhere">${brl(l.reduce((s, [, g]) => s + saved(g), 0))}</div></div></section>` : "")
         + `<div class="wide">${btn("newSav", "Nova meta de dinheiro", "main full", "", "plus")}</div>` + (l.map(([id, g]) => savCard(id, g)).join("") || `<div class="card p wide"><p>Nenhuma meta de dinheiro ainda. Crie a primeira, como uma viagem ou um presente, e anote aqui cada valor que guardar.</p></div>`);
     }
     if (ui.met === "revisao") {
@@ -736,13 +744,13 @@ const V = {
       <section class="card">${[["win", "Conquistas", "O que deu certo?"], ["learn", "Aprendizados", "O que você descobriu sobre você?"], ["adj", "Ajustes de rota", "O que muda no próximo mês?"]].map(([f, t, p]) => `<label class="f">${t}<textarea id="rv-${f}" data-t="review" data-x="${m}|${f}" placeholder="${p}">${esc(r[f])}</textarea></label>`).join("")}<p class="muted">Salva sozinho.</p></section>`;
     }
     const gs = sorted(mem.goals).filter(([, g]) => (g.y || FIRST) === ui.y), shown = gs.filter(([, g]) => !ui.q || quarter(g.period) === ui.q);
-    return head + `<div class="q wide">${[1, 2, 3, 4].map(q => { const l = gs.filter(([, g]) => quarter(g.period) === q), v = l.length ? Math.round(l.reduce((s, [, g]) => s + goalPct(g), 0) / l.length) : 0; return `<button type="button" data-a="q" data-x="${q}" aria-pressed="${ui.q === q}"><span>${q}º tri</span><span class="num">${l.length ? v + "%" : "–"}</span>${bar(v, "", q + "º trimestre")}</button>`; }).join("")}</div>
+    return head + `<div class="q wide">${[1, 2, 3, 4].map(q => { const l = gs.filter(([, g]) => quarter(g.period) === q), v = l.length ? Math.round(l.reduce((s, [, g]) => s + goalPct(g), 0) / l.length) : 0; return `<button type="button" data-a="q" data-x="${q}" aria-pressed="${ui.q === q}"><span>${q}º tri</span><span class="num" data-n>${l.length ? v + "%" : "–"}</span>${bar(v, "", q + "º trimestre")}</button>`; }).join("")}</div>
     <div class="wide">${btn("newGoal", "Nova meta", "main full", "", "plus")}</div>
-    ${PERIODS.map(([p, n]) => shown.filter(([, g]) => g.period === p).map(([id, g]) => { const v = goalPct(g); return `<section class="card ${v === 100 ? "y" : ""}"><div class="row" style="align-items:start"><div class="grow"><span class="muted">${n}</span><h3>${esc(g.title)}</h3></div><button type="button" class="ib" data-a="editGoal" data-x="${id}" aria-label="Editar meta">${ic("pencil")}</button></div>${g.ms?.length ? `<div class="row"><div class="grow">${bar(v, "", g.title)}</div><b>${v}%</b></div><ul class="items">${g.ms.map((m, i) => `<li>${item(m.done, "ms", id + "|" + i, m.t)}</li>`).join("")}</ul>` : item(g.done, "goalDone", id, g.done ? "Meta concluída" : "Marcar como concluída")}</section>`; }).join("")).join("") || `<div class="card p wide"><p>${ui.q ? "Nenhuma meta neste trimestre." : `Nenhuma meta em ${ui.y} ainda. Escreva a primeira e divida em passos.`}</p></div>`}`;
+    ${PERIODS.map(([p, n]) => shown.filter(([, g]) => g.period === p).map(([id, g]) => { const v = goalPct(g); return `<section class="card ${v === 100 ? "y" : ""}" data-key="g${id}"><div class="row" style="align-items:start"><div class="grow"><span class="muted">${n}</span><h3>${esc(g.title)}</h3></div><button type="button" class="ib" data-a="editGoal" data-x="${id}" aria-label="Editar meta">${ic("pencil")}</button></div>${g.ms?.length ? `<div class="row"><div class="grow">${bar(v, "", g.title)}</div><b data-n>${v}%</b></div><ul class="items">${g.ms.map((m, i) => `<li>${item(m.done, "ms", id + "|" + i, m.t)}</li>`).join("")}</ul>` : item(g.done, "goalDone", id, g.done ? "Meta concluída" : "Marcar como concluída")}</section>`; }).join("")).join("") || `<div class="card p wide"><p>${ui.q ? "Nenhuma meta neste trimestre." : `Nenhuma meta em ${ui.y} ainda. Escreva a primeira e divida em passos.`}</p></div>`}`;
   },
   premios() {
     const l = sorted(mem.rewards).map(([id, r]) => [id, r, reward(r)]).sort((a, b) => !!a[1].claimed - !!b[1].claimed || b[2].won - a[2].won);
-    return `<div class="wide">${btn("newReward", "Novo prêmio", "main full", "", "plus")}</div>${l.map(([id, r, s]) => `<section class="card ${s.won && !r.claimed ? "won" : ""}"><div class="row" style="align-items:start"><span class="ico ${s.won ? "y" : ""}">${ic("gift")}</span><div class="grow"><h3>${esc(r.name)}</h3><span class="muted" style="${s.won && !r.claimed ? "color:#5E470C" : ""}">${pl(r.days, "dia", "dias")} ${r.mode === "tot" ? "no total" : r.days > 1 ? "seguidos" : ""} ${PIL[r.p].unit}</span></div><button type="button" class="ib" data-a="editReward" data-x="${id}" aria-label="Editar prêmio">${ic("pencil")}</button></div>
+    return `<div class="wide">${btn("newReward", "Novo prêmio", "main full", "", "plus")}</div>${l.map(([id, r, s]) => `<section class="card ${s.won && !r.claimed ? "won" : ""}" data-key="r${id}"><div class="row" style="align-items:start"><span class="ico ${s.won ? "y" : ""}">${ic("gift")}</span><div class="grow"><h3>${esc(r.name)}</h3><span class="muted" style="${s.won && !r.claimed ? "color:#5E470C" : ""}">${pl(r.days, "dia", "dias")} ${r.mode === "tot" ? "no total" : r.days > 1 ? "seguidos" : ""} ${PIL[r.p].unit}</span></div><button type="button" class="ib" data-a="editReward" data-x="${id}" aria-label="Editar prêmio">${ic("pencil")}</button></div>
       ${r.claimed ? `<p class="muted">Aproveitado em ${dt(r.claimed).toLocaleDateString("pt-BR")}</p>${btn("again", "Repetir este prêmio", "", id)}` : s.won ? `<p><b>Desbloqueado. Você merece!</b></p>${btn("claim", "Já aproveitei", "main", id)}` : `${bar(s.now / r.days * 100, "y", r.name)}<p class="muted">${s.now} de ${r.days}. ${r.days - s.now === 1 ? "Falta 1 dia" : `Faltam ${r.days - s.now} dias`}.</p>`}</section>`).join("") || `<div class="card p wide"><p>Cadastre um prêmio para você, como uma ida ao cinema depois de 10 dias de inglês.</p></div>`}`;
   }
 };
@@ -757,15 +765,16 @@ const calm = matchMedia("(prefers-reduced-motion:reduce)"), EASE = "cubic-bezier
 const mv = (el, frames, duration, easing = EASE) => calm.matches || !el.animate ? null : el.animate(frames, { duration, easing });
 const kid = p => [...p.childNodes].filter(n => !n._gone);
 const kOf = n => n.nodeType !== 1 ? "" : n.id ? "#" + n.id : n.dataset?.key ? "k" + n.dataset.key : n.dataset?.photo ? "p" + n.dataset.photo : n.dataset?.a ? n.dataset.a + "|" + (n.dataset.x || "") : n.dataset?.f ? "f" + n.dataset.f + "|" + (n.dataset.x || "") : "";
-const GROW = ".edb,li,ul.items,.pil .body,.unk";
+const GROW = ".edb,li,ul.items,.pil .body,.unk,section[data-key],.fx"; let quiet = false; // quiet: a tela inteira já está deslizando
+const gap = el => el.matches("section[data-key]") ? "-16px" : "0px"; // some junto o espaço entre os cartões
 function grow(el) { // abre empurrando o resto com suavidade
-  if (calm.matches || !el.matches?.(GROW)) return; const h = el.offsetHeight; if (!h) return; const cs = getComputedStyle(el);
-  el.style.overflow = "hidden"; const a = mv(el, [{ height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0 }, { height: h + "px", opacity: 1, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom }], 240); const end = () => { el.style.overflow = ""; }; if (a) a.onfinish = a.oncancel = end; else end();
+  if (calm.matches || quiet) return; if (el.matches?.(".fchips>button")) { mv(el, [{ opacity: 0, transform: "scale(.85)" }, { opacity: 1, transform: "none" }], 180); return; } if (!el.matches?.(GROW)) return; const h = el.offsetHeight; if (!h) return; const cs = getComputedStyle(el);
+  el.style.overflow = "hidden"; const a = mv(el, [{ height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, marginBottom: gap(el) }, { height: h + "px", opacity: 1, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginBottom: cs.marginBottom }], 260); const end = () => { el.style.overflow = ""; }; if (a) a.onfinish = a.oncancel = end; else end();
 }
 function drop(el) {
-  if (calm.matches || el.nodeType !== 1 || !el.matches(GROW) || !el.offsetHeight) return el.remove();
+  if (calm.matches || quiet || el.nodeType !== 1 || !el.matches(GROW) || !el.offsetHeight) return el.remove();
   el._gone = true; el.inert = true; el.setAttribute("aria-hidden", "true"); el.className += " gone"; for (const x of [el, ...el.querySelectorAll("[id],[data-a],[data-k],[data-key]")]) for (const a of ["id", "data-a", "data-x", "data-k", "data-key"]) x.removeAttribute(a);
-  const h = el.offsetHeight; el.style.overflow = "hidden"; const a = mv(el, [{ height: h + "px", opacity: 1 }, { height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0 }], 170); if (a) a.onfinish = a.oncancel = () => el.remove(); else el.remove();
+  const h = el.offsetHeight; el.style.overflow = "hidden"; const a = mv(el, [{ height: h + "px", opacity: 1 }, { height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, marginBottom: gap(el) }], 200); if (a) a.onfinish = a.oncancel = () => el.remove(); else el.remove();
 }
 function count(el, from, to) { // o número corre até o valor novo
   const pre = to.match(/^[^\d]*/)[0], a = int((from.match(/[\d.]+/) || [""])[0].replace(/\./g, "")), b = int((to.match(/[\d.]+/) || [""])[0].replace(/\./g, "")), post = to.slice(pre.length).replace(/^[\d.]+/, ""); cancelAnimationFrame(el._raf);
@@ -774,9 +783,11 @@ function count(el, from, to) { // o número corre até o valor novo
 }
 function morph(a, b) { // deixa "a" igual a "b" reaproveitando os elementos
   if (a.nodeType !== 1) { if (a.data !== b.data) a.data = b.data; return; }
+  const s0 = a.dataset?.slide, s1 = b.dataset?.slide;
+  if (s0 != null && s1 != null && s0 !== s1 && !a._sl) { const q = quiet; quiet = true; a._sl = 1; morph(a, b); a._sl = 0; quiet = q; if (!q || a.closest("[data-key=daynav]")) mv(a, [{ opacity: 0, transform: `translateX(${s1 > s0 ? 26 : -26}px)` }, { opacity: 1, transform: "none" }], 260); return; } // mês, ano e dia deslizam para o lado certo
   const was = a.getAttribute("aria-pressed"), on = a.classList.contains("on");
   if (a.dataset?.n != null && b.dataset?.n != null) { const t = b.textContent; if (a._to !== t) { const f = a.textContent; a._to = t; a.textContent = t; count(a, f, t); } return; }
-  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !(name === "open" || name === "src" && a.dataset.photo || name === "style" && (a.classList.contains("tabs") || a.style.overflow))) a.removeAttribute(name);
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !(name === "open" || name === "src" && a.dataset.photo || name === "style" && (a.matches(".tabs,nav.bar") || a.style.overflow))) a.removeAttribute(name);
   for (const { name, value } of b.attributes) if (a.getAttribute(name) !== value) { if (name === "style" && a.classList.contains("tabs")) a.style.width = b.style.width; else a.setAttribute(name, value); }
   const olds = kid(a), pool = new Map(); for (const n of olds) { const k = kOf(n); if (k && !pool.has(k)) pool.set(k, n); }
   const used = new Set(), want = new Set([...b.childNodes].map(kOf).filter(Boolean)); let i = 0; const skip = () => { while (i < olds.length && used.has(olds[i])) i++; return olds[i]; };
@@ -790,12 +801,15 @@ function morph(a, b) { // deixa "a" igual a "b" reaproveitando os elementos
   for (const n of olds) if (!used.has(n)) drop(n);
   const N = a.nodeName; if (N === "TEXTAREA" || N === "SELECT") { if (a.value !== b.value) a.value = b.value; } else if (N === "INPUT" && a.type !== "file") { if (a.type === "checkbox" || a.type === "radio") a.checked = b.checked; else if (a.value !== b.getAttribute("value") && (b.getAttribute("value") || "") !== a.value) a.value = b.getAttribute("value") || ""; }
   if (was === "false" && a.getAttribute("aria-pressed") === "true" && !a.closest(".tabs")) mv(a, [{ transform: "scale(.94)" }, { transform: "scale(1.06)", offset: .55 }, { transform: "none" }], 260, "ease-out");
-  if (!on && a.classList.contains("on")) { const c = a.matches(".ck") ? a : a.querySelector(".ck"); if (c) mv(c, [{ transform: "scale(.8)" }, { transform: "scale(1.16)", offset: .5 }, { transform: "none" }], 320, "ease-out"); }
+  if (!on && a.classList.contains("on")) { const c = a.matches(".ck") ? a : a.querySelector(".ck"); if (c) { mv(c, [{ transform: "scale(.8)" }, { transform: "scale(1.16)", offset: .5 }, { transform: "none" }], 320, "ease-out"); const g = c.querySelector("svg"); if (g) mv(g, [{ strokeDasharray: 26, strokeDashoffset: 26 }, { strokeDasharray: 26, strokeDashoffset: 0 }], 340); } }
 }
 function pills() { // a marca branca desliza entre as abas
-  for (const t of document.querySelectorAll(".tabs")) { const b = t.querySelector("[aria-pressed=true]"); if (!b) continue; const v = [b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight]; if (!v[2]) continue; const first = !t.style.getPropertyValue("--w"); if (first) t.classList.add("still"); ["--l", "--t", "--w", "--h"].forEach((k, i) => t.style.setProperty(k, v[i] + "px")); if (first) { t.offsetWidth; t.classList.remove("still"); } }
+  for (const t of document.querySelectorAll(".tabs,nav.bar")) { const b = t.querySelector("[aria-pressed=true],[aria-current] span"); if (!b) continue; const v = [b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight]; if (!v[2]) continue; const first = !t.style.getPropertyValue("--w"); if (first) t.classList.add("still"); ["--l", "--t", "--w", "--h"].forEach((k, i) => t.style.setProperty(k, v[i] + "px")); if (first) { t.offsetWidth; t.classList.remove("still"); } }
 }
-let seen = "";
+let seen = "", seenDay = "";
+const ORD = { inicio: 0, habitos: 1, diario: 2, metas: 3, premios: 4, food: 0, gym: 1, english: 2, skin: 3, escrever: 0, memorias: 1, revisao: 4, dinheiro: 5 };
+const enter = (els, x, y = 0) => calm.matches || els.slice(0, 8).forEach((c, i) => c.animate?.([{ opacity: .35, transform: `translate(${x}px,${y}px)` }, { opacity: 1, transform: "none" }], { duration: 280, delay: i * 18, easing: EASE, fill: "backwards" }));
+const fill = root => calm.matches || [...root.querySelectorAll(".barr i")].forEach(b => { b.style.transformOrigin = "left"; b.animate?.([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: 620, delay: 120, easing: EASE, fill: "backwards" }); });
 function render(top) {
   if (!uid) return;
   flushText();
@@ -805,18 +819,20 @@ function render(top) {
   const html = `<header class="${home ? "home" : ""}"><div class="row between"><div>${home ? `<p class="date">${cap(long(today()))}</p>` : ""}<h1>${home ? "Meu Ano" : t[1]}</h1></div><button type="button" class="ib badge" data-a="settings" data-x="" aria-label="Backup e configurações">${ic("settings")}<span id="bd"></span></button></div></header>
   <main class="${home ? "home" : ""}">${V[ui.tab]()}</main>
   <nav class="bar" aria-label="Seções">${TABS.map(([k, n, i]) => `<button type="button" data-a="tab" data-x="${k}" ${k === ui.tab ? `aria-current="page"` : ""}><span>${ic(i)}</span>${n}</button>`).join("")}</nav>`;
-  const app = $("#app"), tpl = document.createElement("template"); tpl.innerHTML = html; const now = [ui.tab, ui.hab, ui.dia, ui.met].join(), same = seen.split(",")[0] === ui.tab, old = $("#app>main");
-  if (!old) app.innerHTML = html;
+  const app = $("#app"), tpl = document.createElement("template"); tpl.innerHTML = html; const now = [ui.tab, ui.hab, ui.dia, ui.met].join(), was = seen.split(","), day = seenDay !== ui.sel && seen === now && (ui.tab === "habitos" || ui.tab === "diario" && ui.dia === "escrever") ? (ui.sel > seenDay ? 1 : -1) : 0, same = seen.split(",")[0] === ui.tab, old = $("#app>main");
+  if (!old) { app.innerHTML = html; enter([...$("#app>main").children], 0, 16); fill(app); }
   else {
     if (seen !== now) { const nw = tpl.content.querySelector("main"), keep = same && old.firstElementChild?.matches(".tabs") && nw.firstElementChild?.matches(".tabs"); // tela nova entra inteira; as abas ficam e deslizam
       for (const n of [...old.childNodes]) if (!(keep && n === old.firstElementChild)) n.remove(); }
-    const box = document.createElement("div"); box.id = "app"; box.append(tpl.content); morph(app, box);
-    if (seen !== now) [...old.children].filter(c => !(same && c.matches(".tabs"))).slice(0, 8).forEach((c, i) => c.animate && !calm.matches && c.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 240, delay: i * 25, easing: EASE, fill: "backwards" }));
+    const box = document.createElement("div"); box.id = "app"; box.append(tpl.content); quiet = seen !== now || !!day; morph(app, box); quiet = false;
+    const cs = [...old.children].filter(c => !c._gone && !((same || day) && c.matches(".tabs")) && !(day && c.dataset.key === "daynav"));
+    if (seen !== now) { const n = now.split(","), q = [0, 1, 2, 3].find(q => n[q] !== was[q]); let d = ORD[n[q]] - ORD[was[q]]; if (n[q] === "metas" && q === 3) d = -1; enter(cs, d >= 0 ? 30 : -30); fill(old); if (!same) mv($("#app>header h1"), [{ opacity: 0, transform: `translateX(${d >= 0 ? 18 : -18}px)` }, { opacity: 1, transform: "none" }], 280); }
+    else if (day) enter(cs.slice(0, 3), day * 30);
   }
-  seen = now; pills();
+  seen = now; seenDay = ui.sel; pills();
   for (const d of document.querySelectorAll("details")) d.open = det.has(d.dataset.k || "");
   if ($(".months")) { if (mx != null) $(".months").scrollLeft = mx; else $(".months [aria-pressed=true]").scrollIntoView({ inline: "center", block: "nearest" }); }
-  const to = top ? 0 : y; if (Math.abs(scrollY - to) > 1) scrollTo(0, to);
+  const to = top ? 0 : y; if (Math.abs(scrollY - to) > 1) scrollTo({ top: to, behavior: top && same && !calm.matches ? "smooth" : "instant" });
   if (fs && !top) { const f = $(fs); if (f && f !== document.activeElement) f.focus({ preventScroll: true }); }
   badge(); chart(); loadPhotos();
 }
@@ -826,7 +842,7 @@ async function loadPhotos() {
   for (const im of document.querySelectorAll("img[data-photo]")) {
     const k = im.dataset.photo; let s = urls.get(k);
     if (!s) { s = await getPhoto(k); if (!okPhoto(s)) continue; urls.set(k, s); if (urls.size > 70) urls.delete(urls.keys().next().value); }
-    im.src = s;
+    if (im.src === s) continue; const first = !im.getAttribute("src"); im.src = s; if (first) mv(im, [{ opacity: 0 }, { opacity: 1 }], 260);
   }
 }
 let pts = [];
@@ -841,6 +857,7 @@ function chart() {
   for (let v = lo; v <= hi; v += st) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F2E3E4"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
   s.setAttribute("viewBox", `0 0 ${W} ${H}`);
   s.innerHTML = `<g font-size="13" fill="#79616D">${g}<text x="${d.length === 1 ? X(a) : L}" y="${H - 6}" text-anchor="${d.length === 1 ? "middle" : "start"}">${short(a)}</text>${d.length > 1 ? `<text x="${W - R}" y="${H - 6}" text-anchor="end">${short(d.at(-1)[0])}</text>` : ""}</g><polyline points="${pts.map(p => p.x + "," + p.y).join(" ")}" fill="none" stroke="#B53F68" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pts.length < 60 ? pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#fff" stroke="#B53F68" stroke-width="2.5"/>`).join("") : ""}<circle id="wdot" r="7" fill="#B53F68" visibility="hidden"/>`;
+  const sig = JSON.stringify(d); if (s._sig !== sig) { s._sig = sig; const l = s.querySelector("polyline"), n = l.getTotalLength?.() || 0; if (n) mv(l, [{ strokeDasharray: n, strokeDashoffset: n }, { strokeDasharray: n, strokeDashoffset: 0 }], 700); [...s.querySelectorAll("circle:not(#wdot)")].forEach((c, i, t) => calm.matches || c.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 500 * i / t.length, fill: "backwards" })); }
 }
 document.addEventListener("pointerdown", e => {
   if (!e.target.closest?.("#wchart")) return; const x = e.clientX - $("#wchart").getBoundingClientRect().left, p = pts.reduce((a, b) => Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a);
@@ -851,13 +868,17 @@ document.addEventListener("touchstart", () => {}, { passive: true }); // o iPhon
 addEventListener("hashchange", () => { if (location.hash.startsWith("#convite=")) location.reload(); });
 
 let toastT = 0, undo = null;
-function toast(msg, fn) { undo = fn || null; $("#toast").innerHTML = `<div><span>${esc(msg)}</span>${fn ? `<button type="button" data-a="undo" data-x="">Desfazer</button>` : ""}</div>`; const b = $("#toast"); if (b.showPopover) { if (b.matches(":popover-open")) b.hidePopover(); b.showPopover(); } /* fica acima da folha aberta */ clearTimeout(toastT); toastT = setTimeout(() => $("#toast").innerHTML = "", fn ? 7000 : 4000); }
+function toast(msg, fn) { undo = fn || null; $("#toast").innerHTML = `<div><span>${esc(msg)}</span>${fn ? `<button type="button" data-a="undo" data-x="">Desfazer</button>` : ""}</div>`; const b = $("#toast"); if (b.showPopover) { if (b.matches(":popover-open")) b.hidePopover(); b.showPopover(); } /* fica acima da folha aberta */ clearTimeout(toastT); toastT = setTimeout(hush, fn ? 7000 : 4000); }
+function hush() { const d = $("#toast>div"); if (!d) return; d.inert = true; const a = mv(d, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(14px) scale(.97)" }], 180), end = () => d.remove(); if (a) a.onfinish = a.oncancel = end; else end(); }
 
 /* folhas (janelas de baixo) */
 const sheet = $("#sheet");
-function openSheet(html) { sheet.innerHTML = html; if (!sheet.open) { sheet.tabIndex = -1; sheet.autofocus = true; sheet.showModal(); sheet.focus(); history.pushState({ s: 1 }, ""); } sheet.scrollTop = 0; }
+function openSheet(html) { const was = sheet.open; sheet.innerHTML = html; if (was) mv(sheet.firstElementChild, [{ opacity: 0, transform: "translateX(18px)" }, { opacity: 1, transform: "none" }], 220); if (!sheet.open) { sheet.tabIndex = -1; sheet.autofocus = true; sheet.showModal(); sheet.focus(); history.pushState({ s: 1 }, ""); } sheet.scrollTop = 0; }
 function barFix() { const m = $("meta[name=theme-color]"), c = m.content; m.content = "#FFFBF2"; requestAnimationFrame(() => requestAnimationFrame(() => { m.content = c; })); } // o iPhone deixava o topo escuro depois de fechar a folha
-function closeSheet() { if (sheet.open) { sheet.close(); barFix(); setTimeout(barFix, 320); if (history.state?.s) history.back(); } }
+function shut() { // fecha na hora; uma cópia sem função desce no lugar
+  let g; if (!calm.matches && sheet.animate) { const b = sheet.getBoundingClientRect(), y = sheet.scrollTop; g = sheet.cloneNode(true); g.inert = true; g.className = "ghost"; for (const x of [g, ...g.querySelectorAll("*")]) for (const a of ["id", "data-a", "data-x", "data-f", "name", "for", "autofocus", "aria-labelledby"]) x.removeAttribute(a); g.setAttribute("aria-hidden", "true"); const A = sheet.querySelectorAll("input,textarea,select"), B = g.querySelectorAll("input,textarea,select"); A.forEach((e, i) => { if (e.type !== "file") B[i].value = e.value; }); Object.assign(g.style, { left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px" }); sheet.close(); document.body.append(g); g.scrollTop = y; g.animate([{ transform: "none" }, { transform: `translateY(${innerHeight - b.top}px)` }], { duration: 240, easing: "cubic-bezier(.4,0,.8,.4)", fill: "forwards" }).onfinish = () => g.remove(); setTimeout(() => g.remove(), 400); mv($("#app"), [{ opacity: .6 }, { opacity: 1 }], 220, "ease-out"); } else sheet.close();
+}
+function closeSheet() { if (sheet.open) { shut(); barFix(); setTimeout(barFix, 320); if (history.state?.s) history.back(); } }
 sheet.addEventListener("cancel", e => { e.preventDefault(); closeSheet(); });
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
 const sh = t => `<div class="row between"><h2 id="sheet-title">${t}</h2><button type="button" class="ib" data-a="close" data-x="" aria-label="Fechar">${ic("x")}</button></div>`;
@@ -888,7 +909,7 @@ function route(tab, o = {}) {
   const h = tab === "inicio" ? "#" : "#" + tab; if (location.hash.slice(1) !== h.slice(1)) history[location.hash.length > 1 ? "replaceState" : "pushState"](null, "", h === "#" ? location.pathname : h);
   render(true);
 }
-addEventListener("popstate", () => { if (sheet.open) { sheet.close(); barFix(); return; } if (!uid) return; const t = location.hash.slice(1); if (TABS.some(x => x[0] === (t || "inicio")) && ui.tab !== (t || "inicio")) { ui.tab = t || "inicio"; ui.sel = today(); render(true); } });
+addEventListener("popstate", () => { if (sheet.open) { shut(); barFix(); setTimeout(barFix, 320); return; } if (!uid) return; const t = location.hash.slice(1); if (TABS.some(x => x[0] === (t || "inicio")) && ui.tab !== (t || "inicio")) { ui.tab = t || "inicio"; ui.sel = today(); render(true); } });
 
 const A = {
   tab: x => route(x), goHab: x => route("habitos", { hab: x }), hab: x => { ui.hab = x; if (x === "food") ui.meal = nowMeal(); render(true); }, dia: x => { ui.dia = x; render(true); }, met: x => { ui.met = x; render(true); },
@@ -947,7 +968,7 @@ const A = {
     act(async () => { await saveDay(k, { meals: [...old, { m: ui.meal, t: v.slice(0, 600), its, at: Date.now() }] }); await fset({ u: us, ...(nw.length ? { unk: [...new Set([...c.unk, ...nw])].slice(-200) } : {}) }); });
     ui.ed = null; toast(`Anotado no ${MEALS[ui.meal].toLowerCase()}`, () => { ui.ftx = v; act(() => saveDay(k, { meals: old.length ? old : null })); });
   },
-  fSug(x) { const f = fSug?.hits[x]; if (!f) return; ui.ftx = ui.ftx.slice(0, fSug.at) + f.n.replace(/ \(.*\)/, ""); const t = $("#ftx"); t.value = ui.ftx; $("#fsug").innerHTML = ""; t.focus(); t.setSelectionRange(t.value.length, t.value.length); },
+  fSug(x) { const f = fSug?.hits[x]; if (!f) return; ui.ftx = ui.ftx.slice(0, fSug.at) + f.n.replace(/ \(.*\)/, ""); const t = $("#ftx"); t.value = ui.ftx; sugs(""); t.focus(); t.setSelectionRange(t.value.length, t.value.length); },
   fAt(x) { const [i, z] = x.split("|").map(Number); ui.ed = { k: ui.sel, i, z }; return edY(); },
   fEd(x) { const [i, z] = x.split("|").map(Number); if (isEd(i, z)) { ui.ed = null; return render(); } const y = A.fAt(x); if (y && y.k == null && !y.f) { const p = fp().parse(y.n); if (p.length === 1 && !p[0].u) return edPut(fItem(p[0])); } render(); },
   fN(s) { const y = A.fAt(s), x = y && fBack(y); if (!x) return; const was = fOpen(y); x.q = +s.split("|")[2]; const p = edPut(fItem(x), x.f.c ? null : { u: { ...fcfg().u, [x.f.n]: [x.q, x.f.m[x.m][0]] } }); if (was) p.then(() => { ui.ed = null; render(); }); },
@@ -960,7 +981,7 @@ const A = {
   fPick(j) { const f = fHits[j], y = edY(); if (!f || !y) return; if (y.k == null) return fLearn(0, f); const x = fBack(y), m = x ? f.m.findIndex(z => z[0] === y.m) : 0; edPut(fItem({ f, q: m >= 0 && x ? x.q : 1, m: Math.max(0, m), ...(m >= 0 && x && !y.d ? {} : { d: 1 }) })); },
   fDel(s) { A.fAt(s); const e = ui.ed, old = mealsOf(e.k), ms = old.map((m, j) => { if (j !== e.i) return m; const its = m.its.filter((_, z) => z !== e.z); return { ...m, its, t: fTxt(its) }; }).filter(m => m.its.length); ui.ed = null; act(() => saveDay(e.k, { meals: ms.length ? ms : null })); toast("Apagado", () => act(() => saveDay(e.k, { meals: old }))); },
   fShow() { act(() => fset({ show: !fcfg().show })); },
-  close: closeSheet, undo() { const f = undo; $("#toast").innerHTML = ""; undo = null; f?.(); },
+  close: closeSheet, undo() { const f = undo; hush(); undo = null; f?.(); },
   async syncnow() { const s = $("#syncmsg"); s.textContent = "Sincronizando…"; await sync(); s.textContent = syncText(); }, relogin: () => { closeSheet(); login("Entre de novo para continuar."); },
   async export(x, b) {
     b.disabled = true; flushText(); const data = Object.fromEntries(KINDS.map(k => [k, {}]));
@@ -1027,7 +1048,7 @@ function flushText() {
   for (const [id, v] of texts) { const [t, x, f] = id.split("|"); t === "entry" ? entry(x, { text: v }) : put("reviews", x, { ...(mem.reviews.get(x) || {}), [f]: v }); }
   texts.clear();
 }
-document.addEventListener("input", e => { if (e.target.dataset?.ft) { ui.ftx = e.target.value; $("#fsug").innerHTML = fSugs(); return; } if (e.target.dataset?.fs) return fList(e.target.value.trim()); const t = e.target.dataset?.t; if (!t) return; texts.set(t + "|" + e.target.dataset.x, e.target.value); if (t === "entry") $("#wc").textContent = pl(words(e.target.value), "palavra", "palavras"); clearTimeout(textT); textT = setTimeout(() => { const b = wonSet(); flushText(); const w = [...wonSet()].find(i => !b.has(i)); if (w && !sheet.open) toast(`Prêmio desbloqueado: ${mem.rewards.get(w).name}`); }, 700); });
+document.addEventListener("input", e => { if (e.target.dataset?.ft) { ui.ftx = e.target.value; sugs(fSugs()); return; } if (e.target.dataset?.fs) return fList(e.target.value.trim()); const t = e.target.dataset?.t; if (!t) return; texts.set(t + "|" + e.target.dataset.x, e.target.value); if (t === "entry") $("#wc").textContent = pl(words(e.target.value), "palavra", "palavras"); clearTimeout(textT); textT = setTimeout(() => { const b = wonSet(); flushText(); const w = [...wonSet()].find(i => !b.has(i)); if (w && !sheet.open) toast(`Prêmio desbloqueado: ${mem.rewards.get(w).name}`); }, 700); });
 
 /* foto: até 600px de largura, JPEG 0,65; reduz mais só se ainda ficar pesada */
 async function shrink(file) {
@@ -1041,6 +1062,14 @@ async function shrink(file) {
 }
 let backup = null;
 document.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && e.target.dataset?.ft) { e.preventDefault(); A.fGo(); } });
+function sugs(html) { // as sugestões entram e saem sem pular
+  const el = $("#fsug"), was = el.offsetHeight, b = el.cloneNode(false); b.innerHTML = html; morph(el, b); const now = el.offsetHeight; if (was !== now && !calm.matches) el.animate?.([{ height: was + "px", marginTop: was ? "8px" : 0, overflow: "hidden" }, { height: now + "px", marginTop: now ? "8px" : 0, overflow: "hidden" }], { duration: 180, easing: EASE });
+}
+document.addEventListener("click", e => { // "Ver registros", "De onde vêm os números": abre e fecha deslizando
+  const m = e.target.closest?.("summary"), d = m?.parentElement; if (!d || calm.matches || !d.animate) return; e.preventDefault(); if (d._an) { d._an.onfinish = null; d._an.cancel(); }
+  const from = d.offsetHeight, open = !(d._want ?? d.open); d._want = open; if (open) d.open = true; d.style.overflow = "hidden"; const to = open ? d.scrollHeight : m.offsetHeight; d.classList.toggle("turn", open);
+  const a = d._an = d.animate([{ height: from + "px" }, { height: to + "px" }], { duration: 240, easing: EASE }); a.onfinish = () => { d.open = open; d.style.overflow = ""; d._an = d._want = null; };
+});
 document.addEventListener("mousedown", e => { if (e.target.closest?.("#fsug")) e.preventDefault(); }); // não fecha o teclado
 document.addEventListener("change", async e => {
   const fd = e.target.dataset || {}, fv = () => num(e.target.value);
